@@ -663,6 +663,21 @@ h+='</div><div style="display:flex;gap:8px"><button class="btn" onclick=\'roleSa
 function roleSave(role){var r=decodeURIComponent(role);var ps=[].slice.call(document.querySelectorAll('.rl_ck')).filter(function(x){return x.checked}).map(function(x){return x.value});call('saveRole',{Role:r,Perms:ps},function(){closeM();rolesM();toast(B_T('اتحفظ','Saved'))})}
 function roleDel(role){var r=decodeURIComponent(role);if(!confirm(B_T('حذف الدور ','Delete role ')+r+'?'))return;call('deleteRole',{Role:r},function(){closeM();rolesM()})}
 
+/* ===== v38 (J2) telegram settings UI ===== */
+var _vSet0=vSet;
+vSet=function(){_vSet0();if(B.user.Role!='Owner')return;call('getTelegramSettings',{},function(tg){var m=$('main');if(!m||!tg||!tg.triggers)return;
+var h='<div class="card"><h2 style="margin-top:0">'+B_T('إشعارات تيليجرام','Telegram notifications')+'</h2>';
+h+='<label>'+B_T('تفعيل الإشعارات','Enable notifications')+'</label><select id="tg_en">'+opts([{v:'Yes',l:B_T('مفعل','On')},{v:'No',l:B_T('معطل','Off')}],tg.enabled)+'</select>';
+h+='<label>'+B_T('معرف الشات (Chat ID)','Chat ID')+'</label><input id="tg_chat" value="'+esc(tg.chatId||'')+'">';
+h+='<label>'+B_T('توكن البوت','Bot token')+'</label><div class="sub">'+(tg.hasToken?B_T('✓ محفوظ','✓ Saved'):B_T('غير محفوظ','Not saved'))+'</div><div class="row2"><input id="tg_tok" type="password" placeholder="'+B_T('توكن جديد (اختياري)','New token (optional)')+'"><button class="btn s" id="tg_toksv">'+B_T('حفظ التوكن','Save token')+'</button></div>';
+h+='<div class="sub" style="margin:8px 0">'+B_T('الأحداث المطلوب إرسالها:','Events to send:')+'</div>';
+tg.triggers.forEach(function(tr){var on=tg.toggles[tr.k]!=='No';h+='<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin:4px 0"><input type="checkbox" class="tg_ck" data-k="'+esc(tr.k)+'"'+(on?' checked':'')+'> '+esc(LANG=='ar'?tr.ar:tr.k)+'</label>'});
+h+='<div style="margin-top:12px"><button class="btn" id="tg_sv">'+t('save')+'</button></div></div>';
+m.innerHTML+=h;
+$('tg_sv').onclick=function(){var tog={};[].slice.call(document.querySelectorAll('.tg_ck')).forEach(function(c){tog[c.getAttribute('data-k')]=c.checked?'Yes':'No'});call('saveTelegramSettings',{Enabled:val('tg_en'),Chat_ID:val('tg_chat'),Toggles:tog},function(){toast('✓');vSet()})};
+$('tg_toksv').onclick=function(){var tok=val('tg_tok');if(!tok){toast(B_T('الصق التوكن الأول','Paste the token first'));return}call('setTelegramToken',{Token:tok},function(){toast('✓');vSet()})};
+})}
+
 /* ===== v33 (H2) complaints UI ===== */
 var CPS={Open:['مفتوحة','Open','r'],'In Progress':['جاري الحل','In progress',''],Resolved:['اتحلت','Resolved','g']};
 function cps(st){var x=CPS[st]||[st,st,''];return pill(LANG=='ar'?x[0]:x[1],x[2])}

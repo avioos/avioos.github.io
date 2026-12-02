@@ -635,7 +635,7 @@ $('cp_items').innerHTML=h}
 function catPkgSave(id){_pkgItems.forEach(function(it,ix){it.Service_ID=val('cpi_s'+ix);it.Qty=val('cpi_q'+ix)});var items=_pkgItems.filter(function(it){return it.Service_ID});var p={Package_Name:val('cp_name'),Description:val('cp_desc'),Fixed_Price:val('cp_price'),Items:items};if(id)p.Package_ID=id;call('savePackage',p,function(){closeM();toast('✓');vCat()})}
 
 function vUsr(){if(B.user.Role!='Owner'){$('main').innerHTML='<div class="card">Owner only</div>';return}$('main').innerHTML='<div class="sub">...</div>';call('listRoles',{},function(roles){_rolesCache=roles;call('listUsersFull',{},function(us){
-var h='<div class="top"><h1>'+B_T('المستخدمين','Users')+'</h1><button class="btn" onclick="userM(null)">'+B_T('+ مستخدم جديد','+ New user')+'</button></div><div class="card"><table><tr><th>'+t('name')+'</th><th>'+B_T('الإيميل','Email')+'</th><th>'+B_T('الدور','Role')+'</th><th>'+t('status')+'</th><th></th></tr>';
+var h='<div class="top"><h1>'+B_T('المستخدمين','Users')+'</h1><button class="btn" onclick="userM(null)">'+B_T('+ مستخدم جديد','+ New user')+'</button> <button class="btn s" onclick="rolesM()">'+B_T('الأدوار والصلاحيات','Roles & permissions')+'</button></div><div class="card"><table><tr><th>'+t('name')+'</th><th>'+B_T('الإيميل','Email')+'</th><th>'+B_T('الدور','Role')+'</th><th>'+t('status')+'</th><th></th></tr>';
 us.forEach(function(u){var acts=isProt(u.Email)?pill(B_T('محمي','Protected'),'g'):'<button class="btn s" onclick=\'userM("'+u.User_ID+'")\'>'+B_T('تعديل','Edit')+'</button> <button class="btn s" onclick=\'usrPin("'+u.Email+'")\'>'+B_T('PIN جديد','New PIN')+'</button> <button class="btn s" onclick=\'usrToggle("'+u.User_ID+'","'+u.Status+'")\'>'+(u.Status=='Active'?B_T('تعطيل','Deactivate'):B_T('تفعيل','Activate'))+'</button>';h+='<tr><td>'+esc(u.Full_Name)+'</td><td>'+esc(u.Email)+'</td><td>'+esc(u.Role)+'</td><td>'+(u.Status=='Active'?pill(B_T('نشط','Active'),'g'):pill(B_T('معطل','Inactive'),'r'))+'</td><td>'+acts+'</td></tr>'});
 h+='</table></div>';$('main').innerHTML=h;window._usrList=us})})}
 function userM(id){var u=id?window._usrList.filter(function(x){return x.User_ID==id})[0]:null;var rl=(_rolesCache||[]).map(function(r){return {v:r,l:r}});
@@ -644,6 +644,24 @@ h+='<div style="margin-top:12px;display:flex;gap:8px"><button class="btn" onclic
 function usrSave(id){var p={Full_Name:val('um_n'),Email:val('um_e'),Role:val('um_r')};if(id)p.User_ID=id;if(!p.Full_Name||!p.Email){toast(B_T('الاسم والإيميل مطلوبين','Name and email required'));return}call('saveUser',p,function(r){closeM();if(r.pin){openM('<h2>'+B_T('PIN مؤقت','Temporary PIN')+'</h2><div class="card" style="font-size:22px;text-align:center;letter-spacing:3px"><b>'+r.pin+'</b></div><div class="sub">'+B_T('سلمه للمستخدم - هيتطلب منه يغيره أول ما يدخل','Give it to the user - they will be asked to change it on first login')+'</div><div style="margin-top:12px"><button class="btn" onclick="closeM()">'+t('close')+'</button></div>',1)}vUsr()})}
 function usrPin(email){if(!confirm(B_T('إصدار PIN جديد لـ ','Issue a new PIN for ')+email+'?'))return;call('resetPin',{email:email},function(r){openM('<h2>'+B_T('PIN مؤقت','Temporary PIN')+'</h2><div class="card" style="font-size:22px;text-align:center;letter-spacing:3px"><b>'+r.pin+'</b></div><div class="sub">'+B_T('سلمه للمستخدم - هيتطلب منه يغيره أول ما يدخل','Give it to the user - they will be asked to change it on first login')+'</div><div style="margin-top:12px"><button class="btn" onclick="closeM()">'+t('close')+'</button></div>',1)})}
 function usrToggle(id,st){var ns=st=='Active'?'Inactive':'Active';call('setUserStatus',{User_ID:id,Status:ns},function(){vUsr()})}
+
+/* ===== v37 (J1) roles & permissions UI ===== */
+var _rpCache=null;
+function rolesM(){call('listRolePerms',{},function(rp){_rpCache=rp;
+var h='<h2>'+B_T('الأدوار والصلاحيات','Roles & permissions')+'</h2>';
+h+='<div style="display:flex;gap:8px;margin-bottom:10px"><input id="rl_new" placeholder="'+B_T('اسم دور جديد','New role name')+'" style="flex:1"><button class="btn" onclick="roleNew()">'+B_T('إنشاء','Create')+'</button></div>';
+h+='<div class="card"><table><tr><th>'+B_T('الدور','Role')+'</th><th>'+B_T('الصلاحيات','Permissions')+'</th><th></th></tr>';
+rp.roles.forEach(function(r){var pc=(rp.perms[r]||[]).length;var prot=(rp.protected||[]).indexOf(r)>=0;
+h+='<tr><td><b>'+esc(r)+'</b>'+(prot?' '+pill(B_T('كل الصلاحيات','Full access'),'g'):'')+'</td><td>'+pc+'</td><td>'+(prot?'':'<button class="btn s" onclick=\'roleEdit("'+encodeURIComponent(r)+'")\'>'+B_T('تعديل','Edit')+'</button> <button class="btn s" onclick=\'roleDel("'+encodeURIComponent(r)+'")\'>'+B_T('حذف','Delete')+'</button>')+'</td></tr>'});
+h+='</table></div><div class="sub">'+B_T('دور المالك ثابت بكل الصلاحيات','The Owner role is fixed with all permissions')+'</div>';openM(h,1)})}
+function roleNew(){var n=val('rl_new');if(!n){toast(B_T('اكتب اسم الدور','Enter a role name'));return}closeM();roleEdit(null,n)}
+function roleEdit(role,newName){var rp=_rpCache;var isNew=!role;var r=isNew?newName:decodeURIComponent(role);var have=isNew?[]:(rp.perms[r]||[]);
+var h='<h2>'+(isNew?B_T('دور جديد: ','New role: '):B_T('صلاحيات: ','Permissions: '))+esc(r)+'</h2>';
+h+='<div class="sub">'+B_T('حدد الصفحات والقدرات المسموحة لهذا الدور','Choose the pages and capabilities this role gets')+'</div><div style="max-height:50vh;overflow:auto;margin:10px 0">';
+rp.catalog.forEach(function(c){var ck=have.indexOf(c.k)>=0;h+='<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin:4px 0"><input type="checkbox" class="rl_ck" value="'+c.k+'"'+(ck?' checked':'')+'> '+(LANG=='ar'?c.ar:c.k)+'</label>'});
+h+='</div><div style="display:flex;gap:8px"><button class="btn" onclick=\'roleSave("'+encodeURIComponent(r)+'")\'>'+t('save')+'</button><button class="btn s" onclick="closeM();rolesM()">'+t('close')+'</button></div>';openM(h,1)}
+function roleSave(role){var r=decodeURIComponent(role);var ps=[].slice.call(document.querySelectorAll('.rl_ck')).filter(function(x){return x.checked}).map(function(x){return x.value});call('saveRole',{Role:r,Perms:ps},function(){closeM();rolesM();toast(B_T('اتحفظ','Saved'))})}
+function roleDel(role){var r=decodeURIComponent(role);if(!confirm(B_T('حذف الدور ','Delete role ')+r+'?'))return;call('deleteRole',{Role:r},function(){closeM();rolesM()})}
 
 /* ===== v33 (H2) complaints UI ===== */
 var CPS={Open:['مفتوحة','Open','r'],'In Progress':['جاري الحل','In progress',''],Resolved:['اتحلت','Resolved','g']};

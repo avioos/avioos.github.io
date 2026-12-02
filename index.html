@@ -619,7 +619,7 @@ openM(h)}
 function catItemSave(id){var p={Service_Name:val('ci_name'),Name_EN:val('ci_en'),Category:val('ci_cat'),Unit:val('ci_unit'),Default_Cost:val('ci_cost'),Default_Price:val('ci_price'),Addon_Price:val('ci_addon'),Sellable_As_Addon:val('ci_sell'),Preferred_Supplier_ID:val('ci_psup'),Backup_Supplier_ID:val('ci_bsup')};if(id){p.Service_ID=id;p.Active=val('ci_act')}call('saveService',p,function(){closeM();toast('✓');vCat()})}
 function catPkgDel(id){if(!confirm(B_T('تعطيل الباقة دي؟','Disable this package?')))return;call('deletePackage',{Package_ID:id},function(){toast('✓');vCat()})}
 var _pkgItems=[];
-function catPkgM(id){var d=window._cat,pk=id?d.packages.filter(function(x){return x.Package_ID==id})[0]:null;_pkgItems=pk?pk.items.map(function(i){return {Service_ID:i.Service_ID,Qty:i.Qty})}:[{Service_ID:'',Qty:1}];
+function catPkgM(id){var d=window._cat,pk=id?d.packages.filter(function(x){return x.Package_ID==id})[0]:null;_pkgItems=pk?pk.items.map(function(i){return {Service_ID:i.Service_ID,Qty:i.Qty}}):[{Service_ID:'',Qty:1}];
 var h='<div class="sub">'+(id?B_T('تعديل باقة','Edit package'):B_T('باقة جديدة','New package'))+'</div>';
 h+='<label>'+B_T('اسم الباقة','Package name')+'</label><input id="cp_name" value="'+esc(pk?pk.Package_Name:'')+'">';
 h+='<label>'+B_T('الوصف','Description')+'</label><input id="cp_desc" value="'+esc(pk&&pk.Description?pk.Description:'')+'">';

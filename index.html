@@ -7,13 +7,14 @@
 body{font-family:Cairo,'Noto Sans Arabic',Tahoma,sans-serif;background:var(--bg);color:var(--ch);font-size:14px}
 body.en{direction:ltr}
 #app{display:flex;min-height:100vh}
-#side{width:220px;background:var(--ch);color:#E9E3D8;padding:18px 14px;position:sticky;top:0;height:100vh;flex-shrink:0}
+#side{width:220px;background:var(--ch);color:#E9E3D8;padding:18px 14px;position:sticky;top:0;height:100vh;flex-shrink:0;display:flex;flex-direction:column}
+#nav{flex:1;overflow-y:auto;min-height:0}
 #side .lg{background:var(--iv);width:84px;height:84px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center}
 #side .lg img{width:76px}
 #side .tg{text-align:center;font-size:11px;color:#B8AEA0;margin-bottom:18px}
 .nv{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;margin-bottom:3px;cursor:pointer;color:#E9E3D8}
 .nv:hover{background:#3a3733}.nv.a{background:var(--cr);color:#fff}
-#side .bt{position:absolute;bottom:14px;inset-inline:14px;font-size:12px;color:#B8AEA0}
+#side .bt{margin-top:auto;padding-top:10px;font-size:12px;color:#B8AEA0}
 #side .bt a{cursor:pointer;color:#E9E3D8;text-decoration:underline}
 #main{flex:1;padding:24px 28px;min-width:0}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:10px;flex-wrap:wrap}
@@ -192,8 +193,9 @@ if(e.Brief)h+='<div class="card" style="margin-top:10px">'+esc(e.Brief)+'</div>'
 h+='<h2 style="margin-top:12px">'+t('items')+'</h2><div class="card"><table>'+d.items.map(function(i){return '<tr><td>'+esc(i.Item_Name_Snapshot)+'</td><td>'+i.Qty+'</td>'+(own?'<td class="sub">'+money(i.Total_Cost)+'</td>':'')+'</tr>'}).join('')+'</table></div>';
 h+='<h2>'+t('timeline')+'</h2>'+d.timeline.map(function(x){return '<div style="padding:4px 0">'+pill(x.Status,x.Status=='Done'?'g':'')+' '+esc(x.Stage)+' <span class="sub">'+dd(x.Actual_Date)+'</span></div>'}).join('');
 if(own){h+='<h2>'+t('collect')+'</h2><div class="card"><table>'+((d.payments||[]).map(function(y){var PT={Deposit:t('dep'),Installment:t('inst'),Final:t('fin2')};return '<tr><td>'+dd(y.Date)+'</td><td>'+money(y.Amount)+'</td><td>'+esc(PT[y.Payment_Type]||y.Payment_Type)+'</td><td>'+esc(y.Payment_Method)+'</td><td>'+(y.Status=='Void'?pill(t('voided'),'r'):'')+'</td></tr>'}).join('')||'<tr><td class="sub">'+t('none')+'</td></tr>')+'</table></div><div style="margin-top:8px"><button class="btn" onclick="closeM();collectM(\''+id+'\')">'+t('collect')+'</button></div>'}
-h+='<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="eventEdit(\''+id+'\')">'+B_T('تعديل','Edit')+'</button>'+(e.Drive_Folder_ID?'<button class="btn s" onclick="window.open(\'https://drive.google.com/drive/folders/'+e.Drive_Folder_ID+'\',\'_blank\')">📁 '+B_T('فولدر المناسبة','Event folder')+'</button>':'<button class="btn s" onclick="evFolder(this,\''+id+'\')">📁 '+B_T('إنشاء فولدر المناسبة','Create event folder')+'</button>')+'<button class="btn s" onclick="closeM()">'+t('close')+'</button></div><div id="evchk"></div><div id="evtsk"></div>';openM(h,1);evTasks(id);evChk(id)})}
+h+='<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="eventEdit(\''+id+'\')">'+B_T('تعديل','Edit')+'</button>'+(e.Drive_Folder_ID?'<button class="btn s" onclick="window.open(\'https://drive.google.com/drive/folders/'+e.Drive_Folder_ID+'\',\'_blank\')">📁 '+B_T('فولدر المناسبة','Event folder')+'</button>':'<button class="btn s" onclick="evFolder(this,\''+id+'\')">📁 '+B_T('إنشاء فولدر المناسبة','Create event folder')+'</button>')+'<button class="btn s" onclick="evDocs(this,\''+id+'\')">📄 '+B_T('مستندات المناسبة','Event documents')+'</button>'+'<button class="btn s" onclick="closeM()">'+t('close')+'</button></div><div id="evchk"></div><div id="evtsk"></div>';openM(h,1);evTasks(id);evChk(id)})}
 function evFolder(btn,id){call('ensureEventFolder',{Event_ID:id},function(r){window.open(r.url,'_blank');eventView(id)},btn)}
+function evDocs(btn,id){call('genEventDocs',{Event_ID:id},function(r){var h='<h2>'+B_T('مستندات المناسبة','Event documents')+'</h2>'+(r.made.map(function(m){return '<div style="padding:6px 0"><a href="'+m.url+'" target="_blank">'+esc(m.name)+'</a></div>'}).join('')||'<div class="sub">'+t('none')+'</div>')+'<div style="margin-top:10px"><button class="btn s" onclick="eventView(\''+id+'\')">'+t('close')+'</button></div>';openM(h,1)},btn)}
 function evSt(id,s){call('setEventStatus',{Event_ID:id,Status:s},function(){toast('✓');eventView(id)})}
 
 /* ---------- revise quote ---------- */

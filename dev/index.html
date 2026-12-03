@@ -719,4 +719,8 @@ h+='<div style="margin-top:12px;display:flex;gap:8px"><button class="btn" onclic
 function cpsL(st){var x=CPS[st];return LANG=='ar'?x[0]:x[1]}
 function cmpSave(id){var p={Event_ID:val('cm_ev'),Details:val('cm_d'),Owner:val('cm_o'),Corrective_Action:val('cm_ca'),Outcome:val('cm_oc'),Status:val('cm_s')};if(id)p.Complaint_ID=id;if(!p.Details){toast(B_T('التفاصيل مطلوبة','Details required'));return}call('saveComplaint',p,function(){closeM();toast('✓');vCmp()})}
 
+
+/* ===== P2 company settings UI ===== */
+var _vSet2=vSet;
+vSet=function(){_vSet2();if(B.user.Role!='Owner')return;call('getCompanySettings',{},function(c){var m=$('main');if(!m||!c)return;var h='<div class="card" style="margin-top:12px"><h2>'+B_T('بيانات الشركة','Company')+'</h2>';Object.keys(c.labels).forEach(function(k){h+='<label>'+esc(c.labels[k])+'</label><input id="co_'+k+'" value="'+esc(c.values[k]||'')+'">'});var tm=c.time||{};h+='<div class="sub" style="margin-top:8px">'+B_T('التوقيت','Time')+': script='+esc(tm.script||'')+' · sheet='+esc(tm.sheet||'')+' · '+esc(tm.now||'')+'</div><div style="margin-top:12px"><button class="btn" id="co_sv">'+t('save')+'</button></div></div>';m.insertAdjacentHTML('beforeend',h);$('co_sv').onclick=function(){var p={};Object.keys(c.labels).forEach(function(k){p[k]=val('co_'+k)});call('saveCompanySettings',p,function(){toast('\u2713');vSet()},this)}})};
 </script></body></html>

@@ -829,7 +829,7 @@ drawClients=function(){var h='<div class="top"><h1>'+t('clients')+'</h1><button 
 /* ===== PHASE 6: profit by period + per-client monthly expenses ===== */
 var _vRep6 = vRep, _drawRep6 = drawRep, __p6 = null;
 function p6Tables_(title, rows, k1) {
-  var h = '<div class="card"><h2>' + title + '</h2><table><tr><th>' + (k1 || B_T('الفترة','Period')) + '</th><th>' + B_T('داخل','In') + '</th><th>' + B_T('خارج','Out') + '</th><th>' + B_T('صافي الربح','Net profit') + '</th></tr>';
+  var h = '<div class="card"><h2>' + title + '</h2><table><tr><th>' + (k1 || B_T('الفترة','Period')) + '</th><th>' + B_T('داخل','In') + '</th><th>' + B_T('خارج','Out') + '</th><th>' + B_T('صافي التدفق النقدي','Net cash flow') + '</th></tr>';
   if (!rows.length) { h += '<tr><td class="sub" colspan="4">' + t('none') + '</td></tr>'; }
   else { rows.forEach(function (x) { h += '<tr><td>' + esc(x.Key) + '</td><td>' + money(x.Income) + '</td><td>' + money(x.Expense) + '</td><td><b>' + money(x.Net) + '</b></td></tr>'; }); }
   return h + '</table></div>';
@@ -837,11 +837,16 @@ function p6Tables_(title, rows, k1) {
 function p6Html_() {
   var d = __p6;
   if (!d) return '';
-  var h = '<h2 style="margin-top:14px">' + B_T('الأرباح اليومية والأسبوعية والشهرية','Daily, weekly and monthly profit') + '</h2>';
-  h += '<div class="sub" style="margin-bottom:8px">' + B_T('الصافي = الداخل ناقص الخارج من الحركات المسجلة (بدون الملغية)','Net = money in minus money out from posted transactions, voided rows excluded') + '</div>';
+  var h = '<h2 style="margin-top:14px">' + B_T('التدفق النقدي اليومي والأسبوعي والشهري','Daily, weekly and monthly cash flow') + '</h2>';
+  h += '<div class="sub" style="margin-bottom:8px">' + B_T('الصافي هنا تدفق نقدي = الداخل ناقص الخارج من الحركات المسجلة (بدون الملغية). ربح المناسبة بيتحسب لوحده تحت.','Net here is cash flow = money in minus money out from posted transactions, voided rows excluded. Event profit is measured separately below.') + '</div>';
   h += p6Tables_(B_T('آخر 14 يوم','Last 14 days'), d.day || [], B_T('اليوم','Day'));
   h += p6Tables_(B_T('آخر 8 أسابيع','Last 8 weeks'), d.week || [], B_T('بداية الأسبوع','Week starting'));
   h += p6Tables_(B_T('آخر 6 شهور','Last 6 months'), d.month || [], B_T('الشهر','Month'));
+  var eps = d.eventProfit || [];
+  h += '<h2>' + B_T('الربح المحقق لكل مناسبة','Earned profit per event') + '</h2><div class="sub" style="margin-bottom:8px">' + B_T('قيمة المناسبة ناقص المصروفات المسجلة عليها. دي مش نفس التدفق النقدي: العميل ممكن يكون لسه ما دفعش.','Event value minus the costs posted against it. This is not cash flow: the client may not have paid yet.') + '</div><div class="card"><table><tr><th>' + t('event') + '</th><th>' + t('edate') + '</th><th>' + B_T('قيمة المناسبة','Event value') + '</th><th>' + B_T('مصروفات مسجلة','Posted cost') + '</th><th>' + B_T('الربح المحقق','Earned profit') + '</th></tr>';
+  if (!eps.length) h += '<tr><td class="sub" colspan="5">' + t('none') + '</td></tr>';
+  else eps.forEach(function (x) { h += '<tr><td><b>' + esc(x.Event_Name) + '</b></td><td>' + esc(x.Event_Date) + '</td><td>' + money(x.Value) + '</td><td>' + money(x.Cost) + '</td><td><b>' + money(x.Profit) + '</b></td></tr>'; });
+  h += '</table></div>';
   var cxs = d.clientExpenses || [];
   h += '<h2>' + B_T('مصروفات العملاء الشهرية','Per-client monthly expenses') + '</h2><div class="card"><table><tr><th>' + t('client') + '</th><th>' + B_T('الشهر','Month') + '</th><th>' + B_T('عدد الحركات','Entries') + '</th><th>' + B_T('المصروف','Expenses') + '</th></tr>';
   if (!cxs.length) h += '<tr><td class="sub" colspan="4">' + t('none') + '</td></tr>';
@@ -869,10 +874,13 @@ vSet = function (a) {
       var c = d.cfg || {};
       var days = LANG == 'ar' ? ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'] : ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
       var h = '<div class="card" style="margin-top:12px" id="pd6"><h2>' + B_T('تسليم تقرير الأرباح','Profit report delivery') + '</h2>';
-      h += '<div class="sub" style="margin-bottom:8px">' + B_T('أسبوعي وشهري: تليجرام لهاني، وإيميل PDF لإسلام لحد ما تليجرام بتاعه يتوصل. متوقف دلوقتي ومش بيتبعت أي حاجة من نسخة التجربة.','Weekly and monthly: Telegram to Hany, PDF email to Eslam until his Telegram is linked. Currently off; nothing is sent from the dev copy.') + '</div>';
+      h += '<div class="sub" style="margin-bottom:8px">' + B_T('أسبوعي وشهري: تليجرام لهاني، وإيميل PDF لإسلام لحد ما تليجرام بتاعه يتوصل. الأرقام تدفق نقدي، وربح المناسبة بيتحسب لوحده. متوقف دلوقتي ومش بيتبعت أي حاجة من نسخة التجربة.','Weekly and monthly: Telegram to Hany, PDF email to Eslam until his Telegram is linked. Numbers are cash flow; event profit is measured separately. Currently off; nothing is sent from the dev copy.') + '</div>';
       h += '<table><tr><th>' + B_T('الحالة','Status') + '</th><td>' + (d.active ? '<b style="color:var(--ol)">' + B_T('مفعّل','On') + '</b>' : '<b style="color:var(--cr)">' + B_T('متوقف','Off') + '</b>') + (d.dev ? ' <span class="sub">(' + B_T('نسخة تجربة','dev copy') + ')</span>' : '') + '</td></tr>';
-      h += '<tr><th>' + B_T('الأسبوعي','Weekly') + '</th><td>' + (days[Number(c.Weekly_Day) || 0] || '') + ' · ' + esc(c.Weekly_Time || '09:00') + '</td></tr>';
-      h += '<tr><th>' + B_T('الشهري','Monthly') + '</th><td>' + B_T('يوم','day') + ' ' + esc(String(c.Monthly_Day || '1')) + ' · ' + esc(c.Weekly_Time || '09:00') + '</td></tr>';
+      h += '<tr><th>' + B_T('الأسبوعي','Weekly') + '</th><td>' + (days[Number(c.Weekly_Day) || 0] || '') + ' · ' + esc(c.Weekly_Time || '09:00') + ' · ' + B_T('آخر أسبوع كامل (اثنين - أحد)','last complete Mon-Sun week') + '</td></tr>';
+      h += '<tr><th>' + B_T('الشهري','Monthly') + '</th><td>' + B_T('يوم','day') + ' ' + esc(String(c.Monthly_Day || '1')) + ' · ' + esc(c.Weekly_Time || '09:00') + ' · ' + B_T('الشهر السابق كامل','the whole previous month') + '</td></tr>';
+      var pv = d.preview || {};
+      if (pv.week) h += '<tr><th>' + B_T('تقرير الأسبوع الجاي','Next weekly report') + '</th><td>' + esc(pv.week.from) + ' → ' + esc(pv.week.to) + '</td></tr>';
+      if (pv.month) h += '<tr><th>' + B_T('تقرير الشهر الجاي','Next monthly report') + '</th><td>' + esc(pv.month.from) + ' → ' + esc(pv.month.to) + '</td></tr>';
       h += '<tr><th>' + B_T('الإيميل','Email') + '</th><td>' + esc(c.Email || '-') + '</td></tr>';
       h += '<tr><th>' + B_T('مهام مجدولة','Scheduled triggers') + '</th><td>' + (d.triggers || 0) + '</td></tr></table>';
       h += '<div class="sub" style="margin-top:8px">' + B_T('بيتفعّل وقت التسليم بعد موافقة المالك، والتشغيل بيتم من إعدادات المشروع.','Enabled at go-live after the owner approves; turned on from the project settings.') + '</div></div>';

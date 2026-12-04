@@ -858,4 +858,26 @@ vRep = function (a) {
   if (!(B.user.Role == 'Owner' || B.user.Role == 'Admin')) return;
   setTimeout(function () { call('profitReport', {}, function (d) { if (d) { __p6 = d; drawRep(); } }); }, 1200);
 };
+/* ===== PHASE 6b UI: profit delivery status card (read-only on dev) ===== */
+var _vSet6 = vSet;
+vSet = function (a) {
+  _vSet6(a);
+  if (!(B.user.Role == 'Owner' || B.user.Role == 'Admin')) return;
+  setTimeout(function () {
+    call('profitDelivery', {}, function (d) {
+      if (!d) return;
+      var c = d.cfg || {};
+      var days = LANG == 'ar' ? ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'] : ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      var h = '<div class="card" style="margin-top:12px" id="pd6"><h2>' + B_T('تسليم تقرير الأرباح','Profit report delivery') + '</h2>';
+      h += '<div class="sub" style="margin-bottom:8px">' + B_T('أسبوعي وشهري: تليجرام لهاني، وإيميل PDF لإسلام لحد ما تليجرام بتاعه يتوصل. متوقف دلوقتي ومش بيتبعت أي حاجة من نسخة التجربة.','Weekly and monthly: Telegram to Hany, PDF email to Eslam until his Telegram is linked. Currently off; nothing is sent from the dev copy.') + '</div>';
+      h += '<table><tr><th>' + B_T('الحالة','Status') + '</th><td>' + (d.active ? '<b style="color:var(--ol)">' + B_T('مفعّل','On') + '</b>' : '<b style="color:var(--cr)">' + B_T('متوقف','Off') + '</b>') + (d.dev ? ' <span class="sub">(' + B_T('نسخة تجربة','dev copy') + ')</span>' : '') + '</td></tr>';
+      h += '<tr><th>' + B_T('الأسبوعي','Weekly') + '</th><td>' + (days[Number(c.Weekly_Day) || 0] || '') + ' · ' + esc(c.Weekly_Time || '09:00') + '</td></tr>';
+      h += '<tr><th>' + B_T('الشهري','Monthly') + '</th><td>' + B_T('يوم','day') + ' ' + esc(String(c.Monthly_Day || '1')) + ' · ' + esc(c.Weekly_Time || '09:00') + '</td></tr>';
+      h += '<tr><th>' + B_T('الإيميل','Email') + '</th><td>' + esc(c.Email || '-') + '</td></tr>';
+      h += '<tr><th>' + B_T('مهام مجدولة','Scheduled triggers') + '</th><td>' + (d.triggers || 0) + '</td></tr></table>';
+      h += '<div class="sub" style="margin-top:8px">' + B_T('بيتفعّل وقت التسليم بعد موافقة المالك، والتشغيل بيتم من إعدادات المشروع.','Enabled at go-live after the owner approves; turned on from the project settings.') + '</div></div>';
+      insLate(h, 'pd6', function () {});
+    });
+  }, 1400);
+};
 </script></body></html>

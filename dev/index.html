@@ -5,6 +5,7 @@
 :root{--cr:#982020;--cr2:#7d1818;--ch:#2B2926;--wg:#8A8177;--sand:#D9CFBC;--iv:#FBF8F1;--bg:#EFE9DC;--ol:#52602F;--line:#E4DCCB}
 *{box-sizing:border-box;margin:0}
 body{font-family:Cairo,'Noto Sans Arabic',Tahoma,sans-serif;background:var(--bg);color:var(--ch);font-size:14px}
+input,select,textarea{font-size:16px}
 body.en{direction:ltr}
 #app{display:flex;min-height:100vh}
 #side{width:220px;background:var(--ch);color:#E9E3D8;padding:18px 14px;position:sticky;top:0;height:100vh;flex-shrink:0;display:flex;flex-direction:column}
@@ -30,14 +31,14 @@ h1{font-size:24px}h2{font-size:17px;margin-bottom:10px}
 .k.r{background:var(--cr);color:#fff;border:0}.k.r span{color:#F0D4D4}
 table{width:100%;border-collapse:collapse}
 th{font-size:12px;color:var(--wg);font-weight:600;text-align:start;padding:8px 6px;border-bottom:1px solid var(--line)}
-td{padding:10px 6px;border-bottom:1px solid #F3EEE3;vertical-align:middle}
+td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 tr.cl{cursor:pointer}tr.cl:hover{background:var(--iv)}
-.pill{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;background:#E7E1D5;color:#5E574E;white-space:nowrap}
+.pill{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;background:var(--line);color:var(--wg);white-space:nowrap}
 .pill.r{background:#F3DCDC;color:var(--cr)}.pill.g{background:#DCE3CC;color:var(--ol)}.pill.d{background:var(--ch);color:#fff}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media(max-width:900px){.grid2{grid-template-columns:1fr}}
 .board{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px}
-.col{background:#E7E0D1;border-radius:12px;min-width:200px;width:200px;padding:8px;flex-shrink:0}
+.col{background:var(--line);border-radius:12px;min-width:200px;width:200px;padding:8px;flex-shrink:0}
 .col h3{font-size:12px;color:var(--wg);margin:2px 4px 8px;display:flex;justify-content:space-between}
 .lc{background:#fff;border-radius:10px;padding:9px;margin-bottom:7px;cursor:pointer;border:1px solid var(--line);font-size:13px}
 .lc b{display:block}.lc small{color:var(--wg)}
@@ -110,7 +111,7 @@ function showLogin(msg){TK=null;try{localStorage.removeItem('avio_dev_tk')}catch
 function doLogin(){var b=$('lgb');var p={email:$('lge').value,pin:$('lgp').value};if($('lgn').style.display!='none')p.newPin=$('lgp2').value;b.disabled=true;rpc('login',p,null,function(r){b.disabled=false;var o=JSON.parse(r);if(!o.ok){$('lgm').textContent=o.error;return}if(o.data.mustChange){$('lgn').style.display='block';$('lgm').textContent=B_T('أدخل رقم سري جديد (6 خانات على الأقل)','Choose a new PIN (min 6 characters)');return}TK=o.data.token;try{localStorage.setItem('avio_dev_tk',TK)}catch(e){}$('lg').style.display='none';start()},function(e){b.disabled=false;$('lgm').textContent=String(e&&e.message||e)})}
 function B_T(a,e){return document.body.className=='en'?e:a}
 function logout(){showLogin()}
-function start(){call('bootstrap',{},function(b){B=b;PRE=b.dash||null;nav('dash');if(b.user.Role=='Owner'&&!$('usl')){var a=document.createElement('a');a.id='usl';a.textContent=' · '+B_T('المستخدمين','Users');a.onclick=usersView;document.querySelector('#side .bt').appendChild(a);var a2=document.createElement('a');a2.id='inl';a2.textContent=' · '+B_T('صفحات الاستقبال','Intake');a2.onclick=intakeM;document.querySelector('#side .bt').appendChild(a2)}})}
+function start(){call('bootstrap',{},function(b){B=b;PRE=b.dash||null;nav(home5_(b.user.Role));if(b.user.Role=='Owner'&&!$('usl')){var a=document.createElement('a');a.id='usl';a.textContent=' · '+B_T('المستخدمين','Users');a.onclick=usersView;document.querySelector('#side .bt').appendChild(a);var a2=document.createElement('a');a2.id='inl';a2.textContent=' · '+B_T('صفحات الاستقبال','Intake');a2.onclick=intakeM;document.querySelector('#side .bt').appendChild(a2)}})}
 function openM(h,w){$('mbox').className='box'+(w?' w':'');$('mbox').innerHTML=h;$('modal').style.display='flex'}
 function closeM(){$('modal').style.display='none'}
 function toggleLang(){LANG=LANG=='ar'?'en':'ar';localStorage.setItem('avio_dev_lang',LANG);setLang();nav(ST.page)}
@@ -131,10 +132,10 @@ if(k.balance!==undefined)h+='<div class="k"><span>'+t('balance')+'</span><b>'+mo
 if(k.cashIn!==undefined)h+='<div class="k"><span>'+t('cashIn')+'</span><b>'+money(k.cashIn)+'</b></div><div class="k"><span>'+t('cashOut')+'</span><b>'+money(k.cashOut)+'</b></div>';
 h+='</div><div class="grid2"><div>';
 h+=lcard(t('late'),d.late)+lcard(t('today'),d.today)+lcard(t('noact'),d.noAction);
-h+='</div><div><div class="card"><h2>'+t('sent')+'</h2>'+(d.sentQuotes.length?d.sentQuotes.map(function(q){return '<div style="padding:7px 0;border-bottom:1px solid #F3EEE3;cursor:pointer" onclick="quoteView(\''+q.Quote_ID+'\')"><b>'+esc(q.name)+'</b> · '+money(q.Total)+' <span class="sub">'+dd(q.Issue_Date)+'</span></div>'}).join(''):'<div class="sub">'+t('none')+'</div>')+'</div>';
-h+='<div class="card"><h2>'+t('upcoming')+'</h2>'+(d.upcoming.length?d.upcoming.map(function(e){return '<div style="padding:7px 0;border-bottom:1px solid #F3EEE3;cursor:pointer" onclick="eventView(\''+e.Event_ID+'\')"><b>'+esc(e.Event_Name)+'</b> <span class="sub">'+dd(e.Event_Date)+'</span><br>'+pill(e.Status.substring(3))+' '+money(e.Event_Value)+(e.Client_Balance>0?' <span class="sub">('+t('balance')+' '+money(e.Client_Balance)+')</span>':'')+'</div>'}).join(''):'<div class="sub">'+t('none')+'</div>')+'</div></div></div>';
+h+='</div><div><div class="card"><h2>'+t('sent')+'</h2>'+(d.sentQuotes.length?d.sentQuotes.map(function(q){return '<div style="padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer" onclick="quoteView(\''+q.Quote_ID+'\')"><b>'+esc(q.name)+'</b> · '+money(q.Total)+' <span class="sub">'+dd(q.Issue_Date)+'</span></div>'}).join(''):'<div class="sub">'+t('none')+'</div>')+'</div>';
+h+='<div class="card"><h2>'+t('upcoming')+'</h2>'+(d.upcoming.length?d.upcoming.map(function(e){return '<div style="padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer" onclick="eventView(\''+e.Event_ID+'\')"><b>'+esc(e.Event_Name)+'</b> <span class="sub">'+dd(e.Event_Date)+'</span><br>'+pill(e.Status.substring(3))+' '+money(e.Event_Value)+(e.Client_Balance>0?' <span class="sub">('+t('balance')+' '+money(e.Client_Balance)+')</span>':'')+'</div>'}).join(''):'<div class="sub">'+t('none')+'</div>')+'</div></div></div>';
 $('main').innerHTML=pendBanner(d)+alertBanner(d)+h})}
-function lcard(title,arr){return '<div class="card"><h2>'+title+' <span class="pill '+(arr.length?'r':'')+'">'+arr.length+'</span></h2>'+(arr.length?arr.map(function(l){return '<div style="padding:7px 0;border-bottom:1px solid #F3EEE3;cursor:pointer" onclick="leadView(\''+l.Lead_ID+'\')"><b>'+esc(l.name)+'</b> · '+esc(l.Occasion_Type)+' <span class="sub">'+dd(l.Event_Date)+'</span><br><span class="sub">'+esc(l.Next_Action)+' · '+dd(l.Followup_Date)+'</span> '+pill(ls(l.Status))+'</div>'}).join(''):'<div class="sub">'+t('none')+'</div>')+'</div>'}
+function lcard(title,arr){return '<div class="card"><h2>'+title+' <span class="pill '+(arr.length?'r':'')+'">'+arr.length+'</span></h2>'+(arr.length?arr.map(function(l){return '<div style="padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer" onclick="leadView(\''+l.Lead_ID+'\')"><b>'+esc(l.name)+'</b> · '+esc(l.Occasion_Type)+' <span class="sub">'+dd(l.Event_Date)+'</span><br><span class="sub">'+esc(l.Next_Action)+' · '+dd(l.Followup_Date)+'</span> '+pill(ls(l.Status))+'</div>'}).join(''):'<div class="sub">'+t('none')+'</div>')+'</div>'}
 
 /* ---------- leads ---------- */
 var LEADS=[];
@@ -165,7 +166,7 @@ var h='<h2>'+esc(l.Client_Name)+' '+pill(ls(l.Status))+'</h2><div class="sub">'+
 h+='<div class="card" style="margin-top:10px"><b>'+t('next')+':</b> '+esc(l.Next_Action||'-')+' <span class="sub">'+dd(l.Followup_Date)+'</span>'+(l.Lost_Reason?'<br><span class="sub">'+t('reason')+': '+esc(l.Lost_Reason)+'</span>':'')+'</div>';
 h+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">'+(l.Phone?'<a class="btn s sm" style="text-decoration:none" href="https://wa.me/'+String(l.Phone).replace(/[^0-9]/g,'').replace(/^0/,'20')+'" target="_blank">WhatsApp</a>':'')+'<button class="btn sm" onclick="actForm(\''+id+'\')">'+t('log')+'</button><button class="btn s sm" onclick="LEADS_edit(\''+id+'\')">'+t('save').replace(t('save'),'✎')+'</button>'+(l.Status!='BOOKED'&&l.Deposit_Status!='Converted'?'<button class="btn s sm" onclick="depM(\''+id+'\')">'+B_T('عربون مبدئي','Pre-deposit')+(l.Deposit_Status=='Noted'?' ✓ '+esc(String(l.Deposit_Amount)):'')+'</button>':'')+(l.Status!='BOOKED'?'<button class="btn g sm" onclick="nav(\'quotes\',{newFor:\''+l.Client_ID+'\',lead:\''+id+'\'});closeM()">'+t('newQuote')+'</button>':'')+'</div>';
 if(l.Status!='BOOKED')h+='<div class="row2"><div><select id="ns" onchange="stSet(\''+id+'\',this.value)"><option>'+t('status')+'...</option>'+['NEW','CONTACTED','QUALIFIED','PROPOSAL','NEGOTIATION','LOST','POSTPONED'].map(function(s){return '<option value="'+s+'">'+ls(s)+'</option>'}).join('')+'</select></div></div>';
-h+='<h2 style="margin-top:14px">'+t('history')+'</h2>'+(acts.length?acts.map(function(a){return '<div style="padding:7px 0;border-bottom:1px solid #F3EEE3"><span class="sub">'+dd(a.Activity_At)+' · '+esc(a.Channel)+'</span><br>'+esc(a.Summary)+(a.Outcome?'<br><span class="sub">'+esc(a.Outcome)+'</span>':'')+'</div>'}).join(''):'<div class="sub">'+t('none')+'</div>');
+h+='<h2 style="margin-top:14px">'+t('history')+'</h2>'+(acts.length?acts.map(function(a){return '<div style="padding:7px 0;border-bottom:1px solid var(--line)"><span class="sub">'+dd(a.Activity_At)+' · '+esc(a.Channel)+'</span><br>'+esc(a.Summary)+(a.Outcome?'<br><span class="sub">'+esc(a.Outcome)+'</span>':'')+'</div>'}).join(''):'<div class="sub">'+t('none')+'</div>');
 h+='<div style="margin-top:12px"><button class="btn s" onclick="closeM()">'+t('close')+'</button></div>';openM(h)})};
 if(l)go(l);else call('listLeads',{},function(r){LEADS=r;go(LEADS.filter(function(x){return x.Lead_ID==id})[0])})}
 function LEADS_edit(id){var l=LEADS.filter(function(x){return x.Lead_ID==id})[0];leadForm(l)}
@@ -182,9 +183,9 @@ function clientForm(c){c=c||{};var h='<h2>'+(c.Client_ID||t('newClient'))+'</h2>
 $('csv').onclick=function(){var btn=this,p={Client_ID:c.Client_ID,Full_Name:val('c_n'),Phone:val('c_p'),WhatsApp:val('c_w'),Instagram:val('c_i'),Area:val('c_a'),Lead_Source:val('c_s'),Notes:val('c_nt')};call('saveClient',p,function(r){if(r.duplicate){if(confirm(t('dupe')+' '+r.duplicate.Full_Name+'\n'+t('addAnyway')+'?')){p.allowDuplicate=1;call('saveClient',p,function(){closeM();nav('clients')},btn)}}else{closeM();toast('✓');nav('clients')}},btn)}}
 function clientView(id){call('getClient',{Client_ID:id},function(d){var c=d.client;var h='<h2>'+esc(c.Full_Name)+'</h2><div class="sub">'+esc(c.WhatsApp||c.Phone)+' · '+esc(c.Area||'')+' · '+esc(c.Lead_Source||'')+'</div>'+(c.Notes?'<div class="card" style="margin-top:8px">'+esc(c.Notes)+'</div>':'');
 h+='<div style="display:flex;gap:6px;margin:10px 0"><button class="btn sm" onclick="leadForm(null,\''+id+'\')">'+t('newLead')+'</button><button class="btn s sm" onclick="clientForm(CLIENTS.filter(function(x){return x.Client_ID==\''+id+'\'})[0])">✎</button></div>';
-h+='<h2>'+t('leads')+'</h2>'+(d.leads.length?d.leads.map(function(l){return '<div style="padding:6px 0;border-bottom:1px solid #F3EEE3">'+esc(l.Occasion_Type)+' · '+dd(l.Event_Date)+' '+pill(ls(l.Status))+'</div>'}).join(''):'<div class="sub">'+t('none')+'</div>');
-h+='<h2 style="margin-top:10px">'+t('quotes')+'</h2>'+(d.quotes.length?d.quotes.map(function(q){return '<div style="padding:6px 0;border-bottom:1px solid #F3EEE3;cursor:pointer" onclick="quoteView(\''+q.Quote_ID+'\')">'+q.Quote_ID+' · '+money(q.Total)+' '+pill(q.Status)+'</div>'}).join(''):'<div class="sub">'+t('none')+'</div>');
-h+='<h2 style="margin-top:10px">'+t('events')+'</h2>'+(d.events.length?d.events.map(function(e){return '<div style="padding:6px 0;border-bottom:1px solid #F3EEE3;cursor:pointer" onclick="eventView(\''+e.Event_ID+'\')">'+esc(e.Event_Name)+' · '+dd(e.Event_Date)+'</div>'}).join(''):'<div class="sub">'+t('none')+'</div>');
+h+='<h2>'+t('leads')+'</h2>'+(d.leads.length?d.leads.map(function(l){return '<div style="padding:6px 0;border-bottom:1px solid var(--line)">'+esc(l.Occasion_Type)+' · '+dd(l.Event_Date)+' '+pill(ls(l.Status))+'</div>'}).join(''):'<div class="sub">'+t('none')+'</div>');
+h+='<h2 style="margin-top:10px">'+t('quotes')+'</h2>'+(d.quotes.length?d.quotes.map(function(q){return '<div style="padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer" onclick="quoteView(\''+q.Quote_ID+'\')">'+q.Quote_ID+' · '+money(q.Total)+' '+pill(q.Status)+'</div>'}).join(''):'<div class="sub">'+t('none')+'</div>');
+h+='<h2 style="margin-top:10px">'+t('events')+'</h2>'+(d.events.length?d.events.map(function(e){return '<div style="padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer" onclick="eventView(\''+e.Event_ID+'\')">'+esc(e.Event_Name)+' · '+dd(e.Event_Date)+'</div>'}).join(''):'<div class="sub">'+t('none')+'</div>');
 h+='<div style="margin-top:12px"><button class="btn s" onclick="closeM()">'+t('close')+'</button></div>';openM(h)})}
 
 /* ---------- quotes ---------- */
@@ -500,7 +501,7 @@ var wa=String(c.WhatsApp||c.Phone||'').replace(/\D/g,'');if(wa.charAt(0)=='0')wa
 var h='<h2>'+esc(c.Full_Name)+' <span class="sub">'+esc(c.Client_ID)+'</span></h2><div class="sub">📞 '+esc(c.Phone||'')+(c.WhatsApp&&c.WhatsApp!=c.Phone?' · WA '+esc(c.WhatsApp):'')+' · '+esc(c.Area||'')+' · '+esc(c.Lead_Source||'')+'</div>'+(c.Notes?'<div class="card" style="margin-top:8px">'+esc(c.Notes)+'</div>':'');
 h+='<div style="display:flex;gap:6px;margin:10px 0;flex-wrap:wrap"><button class="btn sm" onclick="leadForm(null,\''+id+'\')">'+t('newLead')+'</button><button class="btn s sm" onclick="clientForm(CLIENTS.filter(function(x){return x.Client_ID==\''+id+'\'})[0])">✎</button>'+(wa?'<a class="btn s sm" target="_blank" rel="noopener" href="https://wa.me/'+wa+'">WhatsApp</a>':'')+'</div>';
 if(own)h+='<div class="kp"><div class="k"><span>'+t('events')+'</span><b>'+s.events+'</b></div><div class="k"><span>'+t('value')+'</span><b>'+money(s.value)+'</b></div><div class="k"><span>'+t('collected')+'</span><b>'+money(s.collected)+'</b></div><div class="k r"><span>'+t('balance')+'</span><b>'+money(s.balance)+'</b></div>'+(s.pending?'<div class="k"><span>⏳ '+B_T('معلّق','Pending')+'</span><b>'+money(s.pending)+'</b></div>':'')+'</div>';
-var sec=function(ti,arr,fn){return '<h2 style="margin-top:12px">'+ti+' ('+arr.length+')</h2>'+(arr.length?arr.map(fn).join(''):'<div class="sub">'+t('none')+'</div>')};var row='padding:6px 0;border-bottom:1px solid #F3EEE3';
+var sec=function(ti,arr,fn){return '<h2 style="margin-top:12px">'+ti+' ('+arr.length+')</h2>'+(arr.length?arr.map(fn).join(''):'<div class="sub">'+t('none')+'</div>')};var row='padding:6px 0;border-bottom:1px solid var(--line)';
 h+=sec(t('leads'),d.leads,function(l){return '<div style="'+row+'">'+esc(l.Occasion_Type)+' · '+dd(l.Event_Date)+' '+pill(ls(l.Status))+(l.Source_Page?' <span class="sub">'+esc(l.Source_Page)+'</span>':'')+'</div>'});
 h+=sec(t('quotes'),d.quotes,function(q){return '<div style="'+row+';cursor:pointer" onclick="quoteView(\''+q.Quote_ID+'\')">'+q.Quote_ID+' · '+money(q.Total)+' '+pill(q.Status)+'</div>'});
 h+=sec(t('events'),d.events,function(e){return '<div style="'+row+';cursor:pointer" onclick="eventView(\''+e.Event_ID+'\')">'+esc(e.Event_Name)+' · '+dd(e.Event_Date)+' · '+money(e.Event_Value)+(own?' <span class="sub">('+t('balance')+' '+money(e.Client_Balance)+')</span>':'')+'</div>'});
@@ -792,4 +793,36 @@ function moreM5(){var L=LANG=='ar',gs=navGroups5_();
  gs.forEach(function(o){h+='<div class="ngl5" style="padding-inline-start:0">'+(L?o.g.ar:o.g.en)+'</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">'+o.p.map(function(x){return '<button class="btn s sm" onclick="closeM();nav(\''+x+'\')">'+t(x)+'</button>'}).join('')+'</div>'});
  h+='<div style="border-top:1px solid var(--line);padding-top:12px;display:flex;gap:8px"><button class="btn s sm" onclick="closeM();toggleLang()">'+(L?'English':'عربي')+'</button><button class="btn s sm" onclick="closeM();logout()">'+(L?'خروج':'Logout')+'</button></div>';
  openM(h,1)}
+
+/* ===== PHASE 5b: client screen, per-role home, size consistency ===== */
+function home5_(role){var m={'Sales':'leads','Booking Admin':'leads','Accountant':'fin','Operations Manager':'events','Warehouse':'inv'};return m[role]||'dash'}
+function cType5_(){return (B.lists&&B.lists.Client_Type&&B.lists.Client_Type.length)?B.lists.Client_Type:['Individual','Company']}
+function cStat5_(){return (B.lists&&B.lists.Client_Status&&B.lists.Client_Status.length)?B.lists.Client_Status:['Active','Inactive','Blocked']}
+clientForm=function(c){c=c||{};
+ var h='<h2>'+(c.Client_ID||t('newClient'))+'</h2>'
+ +'<label>'+t('name')+' *</label><input id="c_n" value="'+esc(c.Full_Name||'')+'"><div class="sub" id="c_n_e" style="display:none;color:var(--cr)">'+B_T('الاسم مطلوب','Name is required')+'</div>'
+ +'<div class="row2"><div><label>'+t('phone')+' *</label><input id="c_p" inputmode="tel" value="'+esc(c.Phone||'')+'"><div class="sub" id="c_p_e" style="display:none;color:var(--cr)">'+B_T('رقم غير صحيح','Invalid number')+'</div></div><div><label>'+t('wa')+'</label><input id="c_w" inputmode="tel" value="'+esc(c.WhatsApp||'')+'"></div></div>'
+ +'<div class="row2"><div><label>'+B_T('انستجرام','Instagram')+'</label><input id="c_i" value="'+esc(c.Instagram||'')+'"></div><div><label>'+B_T('فيسبوك','Facebook')+'</label><input id="c_f" value="'+esc(c.Facebook||'')+'"></div></div>'
+ +'<label>'+B_T('الإيميل','Email')+'</label><input id="c_e" type="email" inputmode="email" value="'+esc(c.Email||'')+'">'
+ +'<div class="row2"><div><label>'+t('area')+'</label><input id="c_a" value="'+esc(c.Area||'')+'"></div><div><label>'+B_T('نوع العميل','Client type')+'</label><select id="c_t">'+opts(cType5_(),c.Client_Type||'Individual')+'</select></div></div>'
+ +'<label>'+B_T('العنوان','Address')+'</label><input id="c_ad" value="'+esc(c.Address||'')+'">'
+ +'<div class="row2"><div><label>'+t('source')+'</label><select id="c_s">'+opts(B.lists.Lead_Source||[],c.Lead_Source)+'</select></div><div><label>'+t('status')+'</label><select id="c_st">'+opts(cStat5_(),c.Client_Status||'Active')+'</select></div></div>'
+ +'<label>'+t('notes')+'</label><textarea id="c_nt">'+esc(c.Notes||'')+'</textarea>'
+ +'<div style="margin-top:12px;display:flex;gap:8px"><button class="btn" id="csv">'+t('save')+'</button><button class="btn s" onclick="closeM()">'+t('cancel')+'</button></div>';
+ openM(h);
+ $('csv').onclick=function(){var btn=this;
+  var nm=val('c_n'),ph=(val('c_p')||val('c_w')).replace(/[\u0660-\u0669]/g,function(d){return String.fromCharCode(d.charCodeAt(0)-1632)});
+  var okn=!!nm,okp=/^[0-9+\-\s]{7,}$/.test(ph);
+  $('c_n_e').style.display=okn?'none':'block';$('c_p_e').style.display=okp?'none':'block';
+  if(!okn||!okp)return;
+  var q={Client_ID:c.Client_ID,Full_Name:nm,Phone:val('c_p'),WhatsApp:val('c_w'),Email:val('c_e'),Instagram:val('c_i'),Facebook:val('c_f'),Address:val('c_ad'),Area:val('c_a'),Client_Type:val('c_t'),Client_Status:val('c_st'),Lead_Source:val('c_s'),Notes:val('c_nt')};
+  call('saveClient',q,function(r){if(r&&r.duplicate){if(confirm(t('dupe')+' '+r.duplicate.Full_Name+'\n'+t('addAnyway')+'?')){q.allowDuplicate=1;call('saveClient',q,function(){closeM();toast('\u2713');nav('clients')},btn)}}else{closeM();toast('\u2713');nav('clients')}},btn)};
+};
+function clientEdit5_(id){call('getClient',{Client_ID:id},function(d){clientForm(d.client||{})})}
+var _cView5=clientView;
+clientView=function(id){_cView5(id);var n=0,iv=setInterval(function(){n++;var mb=$('mbox');if(!mb||n>40){clearInterval(iv);return}if(mb.querySelector('#cved')){clearInterval(iv);return}if(mb.innerText.length>30){clearInterval(iv);var b=document.createElement('button');b.id='cved';b.className='btn s sm';b.style.marginTop='10px';b.textContent=B_T('تعديل بيانات العميل','Edit client');b.onclick=function(){clientEdit5_(id)};mb.appendChild(b)}},400)};
+function clRows5_(){var q=(ST.cf||'').toLowerCase();var arr=CLIENTS.filter(function(c){return !q||(c.Full_Name+' '+c.Phone+' '+c.WhatsApp).toLowerCase().indexOf(q)>=0});return '<tr><th>'+t('name')+'</th><th>'+t('wa')+'</th><th>'+t('area')+'</th><th>'+t('events')+'</th></tr>'+arr.map(function(c){return '<tr class="cl" onclick="clientView(\''+c.Client_ID+'\')"><td><b>'+esc(c.Full_Name)+'</b></td><td>'+esc(c.WhatsApp||c.Phone)+'</td><td>'+esc(c.Area||'')+'</td><td>'+esc(c.Events_Count||0)+'</td></tr>'}).join('')}
+drawClients=function(){var h='<div class="top"><h1>'+t('clients')+'</h1><button class="btn" onclick="clientForm()">'+t('newClient')+'</button></div><div class="tools"><input id="csrch" placeholder="'+t('search')+'" value="'+esc(ST.cf||'')+'"></div><div class="card" id="clist"><table>'+clRows5_()+'</table></div>';
+ $('main').innerHTML=h;var e=$('csrch');e.oninput=function(){var pos=this.selectionStart;ST.cf=this.value;var box=$('clist');if(box)box.innerHTML='<table>'+clRows5_()+'</table>';this.focus();try{this.setSelectionRange(pos,pos)}catch(x){}};
+};
 </script></body></html>

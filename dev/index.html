@@ -827,15 +827,16 @@ drawClients=function(){var h='<div class="top"><h1>'+t('clients')+'</h1><button 
 };
 
 /* ===== PHASE 6: profit by period + per-client monthly expenses ===== */
-var _vRep6 = vRep;
+var _vRep6 = vRep, _drawRep6 = drawRep, __p6 = null;
 function p6Tables_(title, rows, k1) {
   var h = '<div class="card"><h2>' + title + '</h2><table><tr><th>' + (k1 || B_T('الفترة','Period')) + '</th><th>' + B_T('داخل','In') + '</th><th>' + B_T('خارج','Out') + '</th><th>' + B_T('صافي الربح','Net profit') + '</th></tr>';
   if (!rows.length) { h += '<tr><td class="sub" colspan="4">' + t('none') + '</td></tr>'; }
   else { rows.forEach(function (x) { h += '<tr><td>' + esc(x.Key) + '</td><td>' + money(x.Income) + '</td><td>' + money(x.Expense) + '</td><td><b>' + money(x.Net) + '</b></td></tr>'; }); }
   return h + '</table></div>';
 }
-function p6Render_(d) {
-  if (!d) return;
+function p6Html_() {
+  var d = __p6;
+  if (!d) return '';
   var h = '<h2 style="margin-top:14px">' + B_T('الأرباح اليومية والأسبوعية والشهرية','Daily, weekly and monthly profit') + '</h2>';
   h += '<div class="sub" style="margin-bottom:8px">' + B_T('الصافي = الداخل ناقص الخارج من الحركات المسجلة (بدون الملغية)','Net = money in minus money out from posted transactions, voided rows excluded') + '</div>';
   h += p6Tables_(B_T('آخر 14 يوم','Last 14 days'), d.day || [], B_T('اليوم','Day'));
@@ -845,12 +846,16 @@ function p6Render_(d) {
   h += '<h2>' + B_T('مصروفات العملاء الشهرية','Per-client monthly expenses') + '</h2><div class="card"><table><tr><th>' + t('client') + '</th><th>' + B_T('الشهر','Month') + '</th><th>' + B_T('عدد الحركات','Entries') + '</th><th>' + B_T('المصروف','Expenses') + '</th></tr>';
   if (!cxs.length) h += '<tr><td class="sub" colspan="4">' + t('none') + '</td></tr>';
   else cxs.forEach(function (x) { h += '<tr><td><b>' + esc(x.Client || x.Client_ID) + '</b></td><td>' + esc(x.Month) + '</td><td>' + x.Count + '</td><td><b>' + money(x.Expenses) + '</b></td></tr>'; });
-  h += '</table></div>';
-  insLate(h, 'p6cards', function () {});
+  return h + '</table></div>';
 }
+drawRep = function () {
+  _drawRep6();
+  var m = $('main');
+  if (m && __p6) m.insertAdjacentHTML('beforeend', p6Html_());
+};
 vRep = function (a) {
   _vRep6(a);
   if (!(B.user.Role == 'Owner' || B.user.Role == 'Admin')) return;
-  setTimeout(function () { call('profitReport', {}, p6Render_); }, 1500);
+  setTimeout(function () { call('profitReport', {}, function (d) { if (d) { __p6 = d; drawRep(); } }); }, 1200);
 };
 </script></body></html>

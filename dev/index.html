@@ -543,7 +543,7 @@ function saleForm(){
         +'<div id="sl_lines" style="margin-top:8px"></div>'
         +'<label>الإجمالي (يمكن تعديله)</label><input id="sl_t" inputmode="decimal" oninput="saleCalc(1)">'
         +'<div class="sub" id="sl_hint" style="margin-top:4px"></div>'
-        +'<label>المدفوع الآن</label><input id="sl_paid" inputmode="decimal" value="0">+'<label>سبب الخصم (لو فيه خصم)</label><input id="sl_reason" placeholder="خصم على الإجمالي">''
+        +'<label>المدفوع الآن</label><input id="sl_paid" inputmode="decimal" value="0">'+'<label>سبب الخصم (لو فيه خصم)</label><input id="sl_reason" placeholder="خصم على الإجمالي">''
         +'<div style="margin-top:12px;display:flex;gap:8px"><button class="btn" id="sl_save">حفظ وطباعة الفاتورة</button><button class="btn s" onclick="closeM()">إلغاء</button></div>';
       openM(h);
       saleCalc();

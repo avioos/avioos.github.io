@@ -244,9 +244,41 @@ call('reviseQuote',{Quote_ID:id,lines:lines,Addons:ad,Discount:val('r_d'),Additi
 
 /* ---------- printable quote (client copy: no costs, no profit) ---------- */
 function printQuote(id){var w=window.open('','_blank');if(!w){toast(B_T('اسمح بالنوافذ المنبثقة','Allow pop-ups'),1);return}w.document.write('<p style="font-family:sans-serif;padding:40px;text-align:center">...</p>');call('getQuote',{Quote_ID:id},function(d){var q=d.quote,logo=document.querySelector('#side .lg img').src;
-var rows=d.items.filter(function(i){return i.Show_On_Invoice!=='No'}).map(function(i){var addon=/\(إضافة\)/.test(i.Item_Name_Snapshot);return '<tr><td>'+esc(i.Item_Name_Snapshot)+'</td><td class="c">'+i.Qty+'</td><td class="c"></td></tr>'}).join('');
-var html='<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>AVIO '+esc(q.Quote_ID)+'</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet"><style>@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:Cairo,Tahoma,sans-serif;color:#2B2926;margin:0;background:#fff}.pg{max-width:760px;margin:0 auto;padding:24px}.hd{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #982020;padding-bottom:12px}.hd img{width:90px}.hd .t{text-align:left;direction:ltr}.hd h1{margin:0;color:#982020;font-size:26px}.hd small{color:#8A8177}.meta{display:flex;justify-content:space-between;margin:16px 0;gap:12px}.meta div{background:#FBF8F1;border-radius:10px;padding:10px 14px;flex:1}.meta b{display:block;font-size:12px;color:#8A8177;font-weight:600}table{width:100%;border-collapse:collapse;margin-top:6px}th{background:#2B2926;color:#fff;padding:8px 10px;text-align:right;font-size:13px}td{padding:8px 10px;border-bottom:1px solid #E4DCCB;font-size:14px}.c{text-align:center}.tot{margin-top:14px;display:flex;justify-content:space-between;align-items:center;background:#982020;color:#fff;border-radius:12px;padding:14px 18px;font-size:20px;font-weight:700}.dep{margin-top:8px;color:#52602F;font-weight:600}.nt{margin-top:14px;font-size:13px;color:#555;white-space:pre-wrap}.ft{margin-top:26px;text-align:center;color:#8A8177;font-size:12px;border-top:1px solid #E4DCCB;padding-top:10px}.bar{position:sticky;top:0;background:#EFE9DC;padding:8px;text-align:center}.bar button{font:inherit;background:#982020;color:#fff;border:0;border-radius:8px;padding:8px 18px;cursor:pointer}@media print{.bar{display:none}}</style></head><body><div class="bar"><button onclick="window.print()">طباعة / حفظ PDF</button></div><div class="pg"><div class="hd"><img src="'+logo+'"><div class="t"><h1>عرض سعر</h1><small>Quotation · '+esc(q.Quote_ID)+(Number(q.Revision)>1?' (v'+q.Revision+')':'')+'</small></div></div><div class="meta"><div><b>العميل</b>'+esc(q.Client_Name)+'</div><div><b>تاريخ العرض</b>'+dd(q.Issue_Date)+'</div><div><b>صالح حتى</b>'+dd(q.Valid_Until)+'</div></div><table><tr><th>البند</th><th class="c">الكمية</th><th class="c">سعر الإضافة</th></tr>'+rows+'</table><div class="tot"><span>الإجمالي</span><span>'+money(q.Total)+' EGP</span></div><div class="dep">العربون المطلوب للتأكيد: '+money(q.Deposit_Required)+' EGP</div>'+(q.Payment_Terms?'<div class="nt"><b>شروط الدفع</b><br>'+esc(q.Payment_Terms)+'</div>':'')+'<div class="ft">AVIO Events · More Than Just An Event · المنصورة</div></div></body></html>';
+var rows=d.items.filter(function(i){return i.Show_On_Invoice!=='No'}).map(function(i){var addon=/\(إضافة\)/.test(i.Item_Name_Snapshot);return '<tr><td>'+esc(i.Item_Name_Snapshot)+'</td><td class="c">'+i.Qty+'</td></tr>'}).join('');
+var html='<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>AVIO '+esc(q.Quote_ID)+'</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet"><style>@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:Cairo,Tahoma,sans-serif;color:#2B2926;margin:0;background:#fff}.pg{max-width:760px;margin:0 auto;padding:24px}.hd{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #982020;padding-bottom:12px}.hd img{width:90px}.hd .t{text-align:left;direction:ltr}.hd h1{margin:0;color:#982020;font-size:26px}.hd small{color:#8A8177}.meta{display:flex;justify-content:space-between;margin:16px 0;gap:12px}.meta div{background:#FBF8F1;border-radius:10px;padding:10px 14px;flex:1}.meta b{display:block;font-size:12px;color:#8A8177;font-weight:600}table{width:100%;border-collapse:collapse;margin-top:6px}th{background:#2B2926;color:#fff;padding:8px 10px;text-align:right;font-size:13px}td{padding:8px 10px;border-bottom:1px solid #E4DCCB;font-size:14px}.c{text-align:center}.tot{margin-top:14px;display:flex;justify-content:space-between;align-items:center;background:#982020;color:#fff;border-radius:12px;padding:14px 18px;font-size:20px;font-weight:700}.dep{margin-top:8px;color:#52602F;font-weight:600}.nt{margin-top:14px;font-size:13px;color:#555;white-space:pre-wrap}.ft{margin-top:26px;text-align:center;color:#8A8177;font-size:12px;border-top:1px solid #E4DCCB;padding-top:10px}.bar{position:sticky;top:0;background:#EFE9DC;padding:8px;text-align:center}.bar button{font:inherit;background:#982020;color:#fff;border:0;border-radius:8px;padding:8px 18px;cursor:pointer}@media print{.bar{display:none}}</style></head><body><div class="bar"><button onclick="window.print()">طباعة / حفظ PDF</button></div><div class="pg"><div class="hd"><img src="'+logo+'"><div class="t"><h1>عرض سعر</h1><small>Quotation · '+esc(q.Quote_ID)+(Number(q.Revision)>1?' (v'+q.Revision+')':'')+'</small></div></div><div class="meta"><div><b>العميل</b>'+esc(q.Client_Name)+'</div><div><b>تاريخ العرض</b>'+dd(q.Issue_Date)+'</div><div><b>صالح حتى</b>'+dd(q.Valid_Until)+'</div></div><table><tr><th>البند</th><th class="c">الكمية</th></tr>'+rows+'</table><div class="tot"><span>الإجمالي</span><span>'+money(q.Total)+' EGP</span></div>'+(Number(q.Discount||0)>0?'<div class="dep" style="color:#982020">خصم: − '+money(q.Discount)+' EGP</div>':'')<div class="dep">العربون المطلوب للتأكيد: '+money(q.Deposit_Required)+' EGP</div>'+(q.Payment_Terms?'<div class="nt"><b>شروط الدفع</b><br>'+esc(q.Payment_Terms)+'</div>':'')+'<div class="ft">AVIO Events · More Than Just An Event · المنصورة</div></div></body></html>';
 w.document.open();w.document.write(html);w.document.close()})}
+
+/* ---------- branded client invoice (same look as the quotation) ---------- */
+function invCSS_(){return '@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:Cairo,Tahoma,sans-serif;color:#2B2926;margin:0;background:#fff}.pg{max-width:760px;margin:0 auto;padding:24px}.hd{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #982020;padding-bottom:12px}.hd img{width:90px}.hd .t{text-align:left;direction:ltr}.hd h1{margin:0;color:#982020;font-size:26px}.hd small{color:#8A8177}.meta{display:flex;justify-content:space-between;margin:16px 0;gap:12px}.meta div{background:#FBF8F1;border-radius:10px;padding:10px 14px;flex:1}.meta b{display:block;font-size:12px;color:#8A8177;font-weight:600}table{width:100%;border-collapse:collapse;margin-top:6px}th{background:#2B2926;color:#fff;padding:8px 10px;text-align:right;font-size:13px}td{padding:8px 10px;border-bottom:1px solid #E4DCCB;font-size:14px}.c{text-align:center}.pk td{font-weight:700;background:#FBF8F1}.it td:first-child{padding-inline-start:26px}.tot{margin-top:14px;background:#FBF8F1;border:1px solid #E4DCCB;border-radius:12px;padding:6px 16px}.tot div{display:flex;justify-content:space-between;padding:7px 0;font-size:15px}.tot div+div{border-top:1px dashed #E4DCCB}.tot .gr{color:#52602F;font-weight:700}.tot .rd{color:#982020;font-weight:700}.grand{margin-top:10px;display:flex;justify-content:space-between;align-items:center;background:#982020;color:#fff;border-radius:12px;padding:14px 18px;font-size:20px;font-weight:700}.nt{margin-top:14px;font-size:13px;color:#555}.ft{margin-top:26px;text-align:center;color:#8A8177;font-size:12px;border-top:1px solid #E4DCCB;padding-top:10px}.bar{position:sticky;top:0;background:#EFE9DC;padding:8px;text-align:center}.bar button{font:inherit;background:#982020;color:#fff;border:0;border-radius:8px;padding:8px 18px;cursor:pointer}@media print{.bar{display:none}}'}
+function invOpen_(html){var w=window.open('','_blank');if(!w){toast(B_T('اسمح بالنوافذ المنبثقة','Allow pop-ups'),1);return false}w.document.open();w.document.write(html);w.document.close();return true}
+function printInvoice(eid){
+  call('getEvent',{Event_ID:eid},function(d){
+    var e=d.event, items=d.items||[], pays=(d.payments||[]).filter(function(p){return p.Status!=='Void'&&p.Status!=='Rejected'});
+    call('getQuote',{Quote_ID:e.Approved_Quote_ID},function(qd){
+      var q=qd.quote||{};
+      var pkg='';var m=/^باقة:\s*([^.]+)\./.exec(String(q.Notes||''));if(m)pkg=m[1].trim();
+      var logo=document.querySelector('#side .lg img').src;
+      var comps=[],adds=[];
+      items.forEach(function(i){
+        if(i.Service_ID==='')return;
+        var nm=String(i.Item_Name_Snapshot||'');
+        if(/\(إضافة\)/.test(nm)){adds.push([nm.replace(/\s*\(إضافة\)/,''),i.Qty]);}
+        else if(pkg&&!/خصم|إضافات/.test(nm)){comps.push([nm,i.Qty]);}
+        else if(!pkg){comps.push([nm,i.Qty]);}
+      });
+      var rows='';
+      if(pkg&&comps.length){rows+='<tr class="pk"><td>باقة '+esc(pkg)+'</td><td class="c"></td></tr>'+comps.map(function(r){return '<tr class="it"><td>'+esc(r[0])+'</td><td class="c">'+r[1]+'</td></tr>'}).join('')}
+      else {rows+=comps.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td class="c">'+r[1]+'</td></tr>'}).join('')}
+      rows+=adds.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td class="c">'+r[1]+'</td></tr>'}).join('');
+      var disc=Number(q.Discount||0), paid=Number(e.Collected||0), bal=Number(e.Client_Balance||0), tot=Number(e.Event_Value||0);
+      var totals='<div class="tot"><div><span>الإجمالي / Total</span><span>'+money(tot)+' EGP</span></div>'+(disc>0?'<div class="rd"><span>خصم / Discount</span><span>− '+money(disc)+' EGP</span></div>':'')+'<div class="gr"><span>المدفوع / Paid</span><span>'+money(paid)+' EGP</span></div><div class="rd"><span>المتبقي / Remaining</span><span>'+money(bal)+' EGP</span></div></div>';
+      var pr='';if(pays.length){pr='<table style="margin-top:16px"><tr><th>التاريخ</th><th>النوع</th><th class="c">المبلغ</th></tr>'+pays.map(function(p){return '<tr><td>'+dd(p.Date)+'</td><td>'+esc(p.Payment_Type||'')+'</td><td class="c">'+money(p.Amount)+'</td></tr>'}).join('')+'</table>'}
+      var trLine=(q.Transport_Status&&q.Transport_Status!=='none')?'<div class="nt">النقل: '+esc(q.Transport_Amount||'')+' EGP (خارج الفاتورة)</div>':'';
+      var html='<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>AVIO '+esc(e.Event_ID)+'</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet"><style>'+invCSS_()+'</style></head><body><div class="bar"><button onclick="window.print()">طباعة / حفظ PDF</button></div><div class="pg"><div class="hd"><img src="'+logo+'"><div class="t"><h1>فاتورة</h1><small>Invoice · '+esc(e.Event_ID)+'</small></div></div><div class="meta"><div><b>العميل</b>'+esc(e.Client_Name||'')+'</div><div><b>تاريخ المناسبة</b>'+dd(e.Event_Date)+'</div><div><b>رقم الفاتورة</b>'+esc(e.Event_ID)+'</div></div><table><tr><th>البند</th><th class="c">الكمية</th></tr>'+rows+'</table>'+totals+pr+trLine+'<div class="ft">AVIO Events · More Than Just An Event · المنصورة</div></div></body></html>';
+      invOpen_(html);
+    });
+  });
+}
 
 /* ---------- edit event ---------- */
 function eventEdit(id){call('getEvent',{Event_ID:id},function(d){var e=d.event;
@@ -525,6 +557,8 @@ function revInt(k,on){call('revokeIntake',{Key:k,restore:on?1:0},function(){inta
 
 var SALE={svc:[],pkg:[],acc:[],lines:[],pack:null};
 function saleMsg(m,err){var tx=$('toast');if(!tx){return;}tx.textContent=m;tx.className=err?'err':'';tx.style.display='block';setTimeout(function(){tx.style.display='none';},3000);}
+function saleProgOn(m){var tx=$('toast');if(!tx){return;}clearTimeout(window._progTT);tx.textContent=m;tx.className='';tx.style.display='block';}
+function saleProgOff(){var tx=$('toast');if(tx){tx.style.display='none';}}
 function saleNum(v){var n=Number(String(v==null?'':v).replace(/[^\d.\-]/g,''));return isFinite(n)?n:0;}
 function saleSum(){var s=SALE.pack?Number(SALE.pack.price)||0:0;SALE.lines.forEach(function(l){s+=l.qty*l.price;});return Math.round(s*100)/100;}
 function saleForm(){
@@ -593,7 +627,7 @@ function saleSave(){
   if(!SALE.lines.length&&!SALE.pack){return saleMsg('أضف صنف أو باقة',1);}
   var typed=saleNum($('sl_t').value);
   if(!(typed>0)){return saleMsg('الإجمالي لازم يكون أكبر من صفر',1);}
-  var btn=$('sl_save');btn.disabled=true;saleMsg('جاري الحفظ...');
+  var btn=$('sl_save');var saleBtnTxt=btn.textContent;btn.disabled=true;btn.textContent='جاري الحفظ...';saleProgOn('جاري الحفظ... الفاتورة بتتجهز، ده بياخد دقيقة تقريبًا');
   call('saleQuick',{
     Full_Name:name,Phone:phone,Event_Date:$('sl_d')?$('sl_d').value:'',
     Account_ID:$('sl_acc')?$('sl_acc').value:'',Payment_Method:'Cash',
@@ -601,10 +635,12 @@ function saleSave(){
     Package_ID:SALE.pack?SALE.pack.id:'',
     Items:SALE.lines.map(function(l){return {Service_ID:l.sid,Qty:l.qty,Unit_Sell_Price:l.price};})
   },function(r){
-    btn.disabled=false;closeM();
-    saleMsg('تم الحفظ - المتبقي '+(r&&r.balance!==undefined?r.balance:''));
-    var u=r&&r.docs&&r.docs.made&&r.docs.made[0]&&r.docs.made[0].url;
-    if(u){try{window.open(u,'_blank');}catch(e){}}
+    btn.disabled=false;btn.textContent=saleBtnTxt;
+    saleProgOff();
+    if(!r||!r.Event_ID){saleMsg('اتحفظ بس مش قادر أفتح الفاتورة',1);return;}
+    closeM();
+    saleMsg('تم الحفظ · المتبقي '+money(r.balance));
+    try{printInvoice(r.Event_ID);}catch(e){}
   });
 }
 

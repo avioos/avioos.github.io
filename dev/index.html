@@ -277,9 +277,10 @@ function printInvoice(eid){
       var q=qd.quote||{};
       var pkg='';var m=/^باقة:\s*([^.]+)\./.exec(String(q.Notes||''));if(m)pkg=m[1].trim();
       var logo=document.querySelector('#side .lg img').src;
+      call('listCatalog',{},function(cat){
       var SVC={},PKG=null;
-      ((window.B&&B.services)||[]).forEach(function(s){SVC[s.Service_ID]={ar:s.Service_Name||'',en:s.Name_EN||''}});
-      ((window.B&&B.packages)||[]).forEach(function(p){if(pkg&&!PKG&&(p.Package_Name===pkg||p.Name_EN===pkg))PKG=p});
+      ((cat&&cat.services)||[]).forEach(function(s){SVC[s.Service_ID]={ar:s.Service_Name||'',en:s.Name_EN||''}});
+      ((cat&&cat.packages)||[]).forEach(function(p){if(pkg&&!PKG&&(p.Package_Name===pkg||p.Name_EN===pkg))PKG=p});
       function pair(i,nm){
         var s=SVC[i.Service_ID]||{}, ar=s.ar||(/[\u0600-\u06FF]/.test(nm)?nm:''), en=s.en||(/[\u0600-\u06FF]/.test(nm)?'':nm);
         return {ar:ar||nm,en:en,qty:i.Qty};
@@ -305,6 +306,7 @@ function printInvoice(eid){
       var trLine=(q.Transport_Status&&q.Transport_Status!=='none')?'<div class="nt">النقل: '+esc(q.Transport_Amount||'')+' EGP (خارج الفاتورة)</div>':'';
       var html='<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>AVIO '+esc(e.Event_ID)+'</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet"><style>'+invCSS_()+'</style></head><body><div class="bar"><button onclick="window.print()">طباعة / حفظ PDF</button></div><div class="pg"><div class="hd"><img src="'+logo+'"><div class="t"><h1>فاتورة</h1><small>Invoice · '+esc(e.Event_ID)+'</small></div></div><div class="meta"><div><b>العميل</b>'+esc(e.Client_Name||'')+'</div><div><b>تاريخ المناسبة</b>'+dd(e.Event_Date)+'</div><div><b>رقم الفاتورة</b>'+esc(e.Event_ID)+'</div></div><table><tr><th>البند</th><th class="c">الكمية</th></tr>'+rows+'</table>'+totals+pr+trLine+'<div class="ft">AVIO Events · More Than Just An Event · المنصورة</div></div></body></html>';
       invOpen_(html);
+      });
     });
   });
 }

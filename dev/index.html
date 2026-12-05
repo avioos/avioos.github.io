@@ -543,7 +543,7 @@ function saleForm(){
         +'<div id="sl_lines" style="margin-top:8px"></div>'
         +'<label>الإجمالي (يمكن تعديله)</label><input id="sl_t" inputmode="decimal" oninput="saleCalc(1)">'
         +'<div class="sub" id="sl_hint" style="margin-top:4px"></div>'
-        +'<label>المدفوع الآن</label><input id="sl_paid" inputmode="decimal" value="0">'
+        +'<label>المدفوع الآن</label><input id="sl_paid" inputmode="decimal" value="0">+'<label>سبب الخصم (لو فيه خصم)</label><input id="sl_reason" placeholder="خصم على الإجمالي">''
         +'<div style="margin-top:12px;display:flex;gap:8px"><button class="btn" id="sl_save">حفظ وطباعة الفاتورة</button><button class="btn s" onclick="closeM()">إلغاء</button></div>';
       openM(h);
       saleCalc();
@@ -579,7 +579,7 @@ function saleSave(){
   var accId=$('sl_acc')?$('sl_acc').value:'',paid=saleNum($('sl_paid').value),dateStr=$('sl_d')?$('sl_d').value:'';
   var btn=$('sl_save');btn.disabled=true;saleMsg('جاري الحفظ...');
   call('saveClient',{Full_Name:name,Phone:phone,WhatsApp:phone,Lead_Source:'WhatsApp',allowDuplicate:1},function(c){
-    call('createQuote',{Client_ID:c.Client_ID,Addons:SALE.lines.map(function(l){return {Service_ID:l.sid,Qty:l.qty,Unit_Sell_Price:l.price};}),Discount:disc,Additions:add,Notes:'بيع مباشر'},function(q){
+    call('createQuote',{Client_ID:c.Client_ID,Addons:SALE.lines.map(function(l){return {Service_ID:l.sid,Qty:l.qty,Unit_Sell_Price:l.price};}),Discount:disc,Additions:add,Discount_Reason:(disc>0?(($("sl_reason")||{}).value||"خصم على الإجمالي"):""),Notes:'بيع مباشر'},function(q){
       call('bookQuote',{Quote_ID:q.Quote_ID,Event_Date:dateStr,Event_Name:'بيع - '+name,Event_Type:'Other',confirmClash:1},function(b){
         if(!b||!b.Event_ID){btn.disabled=false;return saleMsg(b&&b.clash?'التاريخ عليه مناسبة تانية':'مش قادر أحجز المناسبة',1);}
         var after=function(){

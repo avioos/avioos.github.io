@@ -33,7 +33,7 @@ table{width:100%;border-collapse:collapse}
 th{font-size:12px;color:var(--wg);font-weight:600;text-align:start;padding:8px 6px;border-bottom:1px solid var(--line)}
 td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 tr.cl{cursor:pointer}tr.cl:hover{background:var(--iv)}
-.pill{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;background:var(--line);color:var(--wg);white-space:nowrap}
+.pill{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;background:#EFE9DC;color:#57514A;white-space:nowrap}
 .pill.r{background:#F3DCDC;color:var(--cr)}.pill.g{background:#DCE3CC;color:var(--ol)}.pill.d{background:var(--ch);color:#fff}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media(max-width:900px){.grid2{grid-template-columns:1fr}}
@@ -742,8 +742,8 @@ if(_pbs==='Pending'||_pbs==='Failed'){
 var _bg=_pbs==='Failed'?'background:#FDECEA;color:#982020;border:1px solid #F5C2C0':'background:#FFF7E0;color:#7A5B00;border:1px solid #F0DFA8';
 var _tx=_pbs==='Failed'?B_T('تحضير المناسبة فشل - راجع المهمة المعلّمة','Preparing the event failed - check the flagged task'):B_T('جاري تحضير المناسبة - المهام والـ checklist والمستندات بتتجهز','Preparing the event - tasks, checklist and documents are being created');
 var _el=document.createElement('div'); _el.id='pbBannerFixed';
-_el.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:10;padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.5;box-shadow:0 2px 8px rgba(0,0,0,.12);'+_bg;
-_el.textContent=_tx; document.body.appendChild(_el); try{var _mb=document.getElementById('mbox'); if(_mb)_mb.style.marginTop=((_el.offsetHeight||56)+10)+'px';}catch(e){}
+_el.style.cssText='position:fixed;left:8px;right:8px;top:34px;z-index:10;padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.5;box-shadow:0 2px 8px rgba(0,0,0,.12);'+_bg;
+_el.textContent=_tx; document.body.appendChild(_el); try{var _mb=document.getElementById('mbox'); if(_mb)_mb.style.marginTop=((_el.getBoundingClientRect().bottom||50)+10)+'px';}catch(e){}
 setTimeout(function(){try{var x=document.getElementById('pbBannerFixed');if(x&&x.parentNode)x.parentNode.removeChild(x);var _mb2=document.getElementById('mbox'); if(_mb2)_mb2.style.marginTop='';}catch(e){}},20000);
 setTimeout(function(){try{if(document.getElementById('pbBannerFixed'))eventView(id)}catch(e){}},20000)
 }}catch(_x){}

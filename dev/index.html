@@ -176,7 +176,7 @@ $('asv').onclick=function(){call('addActivity',{Lead_ID:id,Channel:val('a_ch'),S
 
 /* ---------- clients ---------- */
 var CLIENTS=[];
-function rowEd_(fn,id){return '<td class="ra"><button class="btn s" style="padding:4px 10px;font-size:12px;line-height:1.3" onclick="event.stopPropagation();'+fn+'('+String.fromCharCode(39)+id+String.fromCharCode(39)+')'+'">'+B_T('تعديل','Edit')+'</button></td>'}
+var DELMAP_={clientEditRow:'clientDel',eventEdit:'eventDel'};function rowEd_(fn,id){var _d=DELMAP_[fn];return '<td class="ra"><button class="btn s" style="padding:4px 10px;font-size:12px;line-height:1.3" onclick="event.stopPropagation();'+fn+'('+String.fromCharCode(39)+id+String.fromCharCode(39)+')'+'">'+B_T('تعديل','Edit')+'</button>'+(_d?'<button class="btn s" style="padding:4px 10px;font-size:12px;line-height:1.3;margin-inline-start:4px;background:#c0392b;color:#fff" onclick="event.stopPropagation();'+_d+'('+String.fromCharCode(39)+id+String.fromCharCode(39)+')'+'">'+B_T('حذف','Delete')+'</button>':'')+'</td>'}
 function clientEditRow(id){var c=CLIENTS.filter(function(x){return x.Client_ID===id})[0];if(c)clientForm(c);}
 function leadEditRow(id){var l=LEADS.filter(function(x){return x.Lead_ID===id})[0];if(l)leadForm(l);}
 function vClients(){$('main').innerHTML='<div class="sub">...</div>';call('listClients',{},function(r){CLIENTS=r;drawClients()})}
@@ -770,6 +770,9 @@ $('cat_sup_body').innerHTML=h}
 function catSupSave(svcId,inputId){var sid=val('cat_sup');call('saveSupplierItem',{Supplier_ID:sid,Service_ID:svcId,Cost:val(inputId)},function(){toast('✓');vCat()})}
 function catSupDel(id){call('deleteSupplierItem',{Supplier_Item_ID:id},function(){toast('✓');vCat()})}
 function catItemDel(id){if(!confirm(B_T('تعطيل الصنف ده؟','Disable this item?')))return;call('deleteService',{Service_ID:id},function(){toast('✓');vCat()})}
+function cacheClear_(){try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('avio_dev_c_')===0)localStorage.removeItem(k)})}catch(e){}}
+function clientDel(id){if(!confirm(B_T('حذف العميل ده نهائيًا مع عروضه؟','Delete this client and its quotes permanently?')))return;cacheClear_();call('deleteClient',{Client_ID:id},function(r){cacheClear_();toast(B_T('تم الحذف','Deleted'));nav(ST.page)})}
+function eventDel(id){if(!confirm(B_T('حذف المناسبة دي وكل اللي مربوط بيها نهائيًا؟','Delete this event and everything linked to it?')))return;cacheClear_();call('deleteEvent',{Event_ID:id},function(r){cacheClear_();toast(B_T('تم الحذف','Deleted'));nav(ST.page)})}
 function catItemM(id){var d=window._cat,s=id?d.services.filter(function(x){return x.Service_ID==id})[0]:null;var supOpts=function(v){return '<option value="">-</option>'+d.suppliers.map(function(x){return '<option value="'+x.Supplier_ID+'"'+(x.Supplier_ID==v?' selected':'')+'>'+esc(x.Name)+'</option>'}).join('')};
 var h='<div class="sub">'+(id?B_T('تعديل صنف','Edit item'):B_T('صنف جديد','New item'))+'</div>';
 h+='<label>'+B_T('الاسم بالعربي','Name (AR)')+'</label><input id="ci_name" value="'+esc(s?s.Service_Name:'')+'">';

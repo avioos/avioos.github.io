@@ -641,6 +641,7 @@ function saleSave(){
     closeM();
     saleMsg('تم الحفظ · المتبقي '+money(r.balance));
     try{printInvoice(r.Event_ID);}catch(e){}
+    if(!r.docs){try{rpc('genEventDocs',{Event_ID:r.Event_ID,kinds:['statement']},TK,function(){},function(){});}catch(e){}}
   });
 }
 

@@ -737,14 +737,14 @@ var _eventView1=eventView;
 eventView=function(id){_eventView1(id);call('getEvent',{Event_ID:id},function(d){var m=document.getElementById('mbox'),pb=document.getElementById('polbox');if(!m)return;var e=d.event,adm=ISADM();
 var _pbs=String(e.Post_Book_Status||'');
 try{
-var _old=document.getElementById('pbBannerFixed'); if(_old&&_old.parentNode)_old.parentNode.removeChild(_old);
+var _old=document.getElementById('pbBannerFixed'); if(_old&&_old.parentNode)_old.parentNode.removeChild(_old); var _mb0=document.getElementById('mbox'); if(_mb0)_mb0.style.marginTop='';
 if(_pbs==='Pending'||_pbs==='Failed'){
 var _bg=_pbs==='Failed'?'background:#FDECEA;color:#982020;border:1px solid #F5C2C0':'background:#FFF7E0;color:#7A5B00;border:1px solid #F0DFA8';
 var _tx=_pbs==='Failed'?B_T('تحضير المناسبة فشل - راجع المهمة المعلّمة','Preparing the event failed - check the flagged task'):B_T('جاري تحضير المناسبة - المهام والـ checklist والمستندات بتتجهز','Preparing the event - tasks, checklist and documents are being created');
 var _el=document.createElement('div'); _el.id='pbBannerFixed';
-_el.style.cssText='position:relative;margin:10px 8px 4px;padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.5;box-shadow:0 2px 8px rgba(0,0,0,.12);'+_bg;
-_el.textContent=_tx; var _host=document.getElementById('mbox')||document.getElementById('app')||document.body; _host.insertBefore(_el,_host.firstChild);
-setTimeout(function(){try{var x=document.getElementById('pbBannerFixed');if(x&&x.parentNode)x.parentNode.removeChild(x)}catch(e){}},20000);
+_el.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:10;padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.5;box-shadow:0 2px 8px rgba(0,0,0,.12);'+_bg;
+_el.textContent=_tx; document.body.appendChild(_el); try{var _mb=document.getElementById('mbox'); if(_mb)_mb.style.marginTop=((_el.offsetHeight||56)+10)+'px';}catch(e){}
+setTimeout(function(){try{var x=document.getElementById('pbBannerFixed');if(x&&x.parentNode)x.parentNode.removeChild(x);var _mb2=document.getElementById('mbox'); if(_mb2)_mb2.style.marginTop='';}catch(e){}},20000);
 setTimeout(function(){try{if(document.getElementById('pbBannerFixed'))eventView(id)}catch(e){}},20000)
 }}catch(_x){}
 var h='<div style="margin-top:10px;border-top:1px solid #E4DCCB;padding-top:8px"><div class="sub">'+B_T('تصوير','Photo consent')+': <select id="pc_s" onchange="setConsent(\''+id+'\',this.value)">'+opts([{v:'',l:'—'},{v:'none',l:B_T('ممنوع','No photos')},{v:'decor',l:B_T('ديكور فقط','Decor only')},{v:'full',l:B_T('كامل','Full')}],e.Photo_Consent||'')+'</select> · '+B_T('النقل','Transport')+': '+tsl(e.Transport_Status)+(e.Transport_Amount?' ('+money(e.Transport_Amount)+')':'')+(e.Late_Mod_Flag=='Yes'?' · <span style="color:#982020">'+B_T('تعديل متأخر','Late modification')+'</span>':'')+'</div>';

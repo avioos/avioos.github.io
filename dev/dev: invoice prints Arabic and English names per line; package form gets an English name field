@@ -252,7 +252,7 @@ var html='<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><
 w.document.open();w.document.write(html);w.document.close()})}
 
 /* ---------- branded client invoice (same look as the quotation) ---------- */
-function invCSS_(){return '@page{size:A4;margin:9mm}*{box-sizing:border-box}body{font-family:Cairo,Tahoma,sans-serif;color:#2B2926;margin:0;background:#fff}.pg{max-width:760px;margin:0 auto;padding:4px 8px}.hd{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #982020;padding-bottom:5px}.hd img{width:58px}.hd .t{text-align:left;direction:ltr}.hd h1{margin:0;color:#982020;font-size:18px}.hd small{color:#8A8177}.meta{display:flex;justify-content:space-between;margin:6px 0;gap:6px}.meta div{background:#FBF8F1;border-radius:8px;padding:4px 9px;flex:1}.meta b{display:block;font-size:10px;color:#8A8177;font-weight:600}table{width:100%;border-collapse:collapse;margin-top:6px}th{background:#2B2926;color:#fff;padding:4px 8px;text-align:right;font-size:11px}td{padding:3px 8px;border-bottom:1px solid #E4DCCB;font-size:11.5px}.c{text-align:center}.pk td{font-weight:700;background:#FBF8F1}.it td:first-child{padding-inline-start:26px}.tot{margin-top:7px;display:flex;justify-content:space-between;align-items:center;background:#982020;color:#fff;border-radius:8px;padding:6px 12px;font-size:15px;font-weight:700}.dep{margin-top:2px;color:#52602F;font-weight:600;font-size:11.5px}.dep.rd{color:#982020}.pk td{font-weight:700;background:#FBF8F1}.it td:first-child{padding-inline-start:26px}.nt{margin-top:5px;font-size:10.5px;color:#555}.ft{margin-top:8px;text-align:center;color:#8A8177;font-size:9.5px;border-top:1px solid #E4DCCB;padding-top:4px}.bar{position:sticky;top:0;background:#EFE9DC;padding:8px;text-align:center}.bar button{font:inherit;background:#982020;color:#fff;border:0;border-radius:8px;padding:8px 18px;cursor:pointer}@media print{.bar{display:none}}'}
+function invCSS_(){return '@page{size:A4;margin:9mm}*{box-sizing:border-box}body{font-family:Cairo,Tahoma,sans-serif;color:#2B2926;margin:0;background:#fff}.pg{max-width:760px;margin:0 auto;padding:4px 8px}.hd{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #982020;padding-bottom:5px}.hd img{width:58px}.hd .t{text-align:left;direction:ltr}.hd h1{margin:0;color:#982020;font-size:18px}.hd small{color:#8A8177}.meta{display:flex;justify-content:space-between;margin:6px 0;gap:6px}.meta div{background:#FBF8F1;border-radius:8px;padding:4px 9px;flex:1}.meta b{display:block;font-size:10px;color:#8A8177;font-weight:600}table{width:100%;border-collapse:collapse;margin-top:6px}th{background:#2B2926;color:#fff;padding:4px 8px;text-align:right;font-size:11px}td{padding:3px 8px;border-bottom:1px solid #E4DCCB;font-size:11.5px}.c{text-align:center}.pk td{font-weight:700;background:#FBF8F1}.it td:first-child{padding-inline-start:26px}.tot{margin-top:7px;display:flex;justify-content:space-between;align-items:center;background:#982020;color:#fff;border-radius:8px;padding:6px 12px;font-size:15px;font-weight:700}.dep{margin-top:2px;color:#52602F;font-weight:600;font-size:11.5px}.dep.rd{color:#982020}.pk td{font-weight:700;background:#FBF8F1}.it td:first-child{padding-inline-start:26px}.nt{margin-top:5px;font-size:10.5px;color:#555}.ft{margin-top:8px;text-align:center;color:#8A8177;font-size:9.5px;border-top:1px solid #E4DCCB;padding-top:4px}.bar{position:sticky;top:0;background:#EFE9DC;padding:8px;text-align:center}.bar button{font:inherit;background:#982020;color:#fff;border:0;border-radius:8px;padding:8px 18px;cursor:pointer}.en{display:block;direction:ltr;text-align:right;font-size:9px;color:#8A8177;font-weight:400}@media print{.bar{display:none}}'}
 function invOpen_(html){
   html=String(html).replace(/<div class="bar">[\s\S]*?<\/div>/,'');
   html=html.replace('</style></head>','@media (max-width:600px){.meta{display:block}.meta div{flex:none;margin-bottom:8px;white-space:nowrap}.tot{font-size:17px}.pg{padding:16px}}</style></head>');
@@ -277,18 +277,28 @@ function printInvoice(eid){
       var q=qd.quote||{};
       var pkg='';var m=/^باقة:\s*([^.]+)\./.exec(String(q.Notes||''));if(m)pkg=m[1].trim();
       var logo=document.querySelector('#side .lg img').src;
+      var SVC={},PKG=null;
+      ((window.B&&B.services)||[]).forEach(function(s){SVC[s.Service_ID]={ar:s.Service_Name||'',en:s.Name_EN||''}});
+      ((window.B&&B.packages)||[]).forEach(function(p){if(pkg&&!PKG&&(p.Package_Name===pkg||p.Name_EN===pkg))PKG=p});
+      function pair(i,nm){
+        var s=SVC[i.Service_ID]||{}, ar=s.ar||(/[\u0600-\u06FF]/.test(nm)?nm:''), en=s.en||(/[\u0600-\u06FF]/.test(nm)?'':nm);
+        return {ar:ar||nm,en:en,qty:i.Qty};
+      }
       var comps=[],adds=[];
       items.forEach(function(i){
         if(i.Service_ID==='')return;
         var nm=String(i.Item_Name_Snapshot||'');
-        if(/\(إضافة\)/.test(nm)){adds.push([nm.replace(/\s*\(إضافة\)/,''),i.Qty]);}
-        else if(pkg&&!/خصم|إضافات/.test(nm)){comps.push([nm,i.Qty]);}
-        else if(!pkg){comps.push([nm,i.Qty]);}
+        if(/\(إضافة\)/.test(nm)){adds.push(pair(i,nm.replace(/\s*\(إضافة\)/,'')));}
+        else if(pkg&&!/خصم|إضافات/.test(nm)){comps.push(pair(i,nm));}
+        else if(!pkg){comps.push(pair(i,nm));}
       });
+      function cell(r){return '<td>'+esc(r.ar)+(r.en?'<span class="en">'+esc(r.en)+'</span>':'')+'</td>'}
       var rows='';
-      if(pkg&&comps.length){rows+='<tr class="pk"><td>باقة '+esc(pkg)+'</td><td class="c"></td></tr>'+comps.map(function(r){return '<tr class="it"><td>'+esc(r[0])+'</td><td class="c">'+r[1]+'</td></tr>'}).join('')}
-      else {rows+=comps.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td class="c">'+r[1]+'</td></tr>'}).join('')}
-      rows+=adds.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td class="c">'+r[1]+'</td></tr>'}).join('');
+      if(pkg&&comps.length){
+        var pAr=(PKG&&PKG.Package_Name)||pkg, pEn=(PKG&&PKG.Name_EN)||(/[A-Za-z]/.test(pkg)?pkg:'');
+        rows+='<tr class="pk"><td>باقة '+esc(pAr)+(pEn&&pEn!==pAr?'<span class="en">Package · '+esc(pEn)+'</span>':'')+'</td><td class="c"></td></tr>'+comps.map(function(r){return '<tr class="it">'+cell(r)+'<td class="c">'+r.qty+'</td></tr>'}).join('')}
+      else {rows+=comps.map(function(r){return '<tr>'+cell(r)+'<td class="c">'+r.qty+'</td></tr>'}).join('')}
+      rows+=adds.map(function(r){return '<tr>'+cell(r)+'<td class="c">'+r.qty+'</td></tr>'}).join('');
       var disc=Number(q.Discount||0), paid=Number(e.Collected||0), bal=Number(e.Client_Balance||0), tot=Number(e.Event_Value||0);
       var totals='<div class="tot"><span>الإجمالي / Total</span><span>'+money(tot)+' EGP</span></div>'+(disc>0?'<div class="dep rd">خصم / Discount: − '+money(disc)+' EGP</div>':'')+'<div class="dep">المدفوع / Paid: '+money(paid)+' EGP</div>'+(bal>0?'<div class="dep rd">المتبقي / Remaining: '+money(bal)+' EGP</div>':'');
       var pr='';if(pays.length){pr='<table style="margin-top:7px"><tr><th>التاريخ</th><th>النوع</th><th class="c">المبلغ</th></tr>'+pays.map(function(p){return '<tr><td>'+dd(p.Date)+'</td><td>'+esc(p.Payment_Type||'')+'</td><td class="c">'+money(p.Amount)+'</td></tr>'}).join('')+'</table>'}
@@ -779,6 +789,7 @@ var _pkgItems=[];
 function catPkgM(id){var d=window._cat,pk=id?d.packages.filter(function(x){return x.Package_ID==id})[0]:null;_pkgItems=pk?pk.items.map(function(i){return {Service_ID:i.Service_ID,Qty:i.Qty}}):[{Service_ID:'',Qty:1}];
 var h='<div class="sub">'+(id?B_T('تعديل باقة','Edit package'):B_T('باقة جديدة','New package'))+'</div>';
 h+='<label>'+B_T('اسم الباقة','Package name')+'</label><input id="cp_name" value="'+esc(pk?pk.Package_Name:'')+'">';
+h+='<label>'+B_T('اسم الباقة بالإنجليزي','Package name (EN)')+'</label><input id="cp_en" value="'+esc(pk&&pk.Name_EN?pk.Name_EN:'')+'">';
 h+='<label>'+B_T('الوصف','Description')+'</label><input id="cp_desc" value="'+esc(pk&&pk.Description?pk.Description:'')+'">';
 h+='<label>'+B_T('السعر','Price')+'</label><select id="cp_price">'+[4949,6666,8484].map(function(x){return '<option value="'+x+'"'+(pk&&pk.Fixed_Price==x?' selected':'')+'>'+x+'</option>'}).join('')+'</select>';
 h+='<label>'+B_T('الأصناف','Items')+'</label><div id="cp_items"></div>';
@@ -789,7 +800,7 @@ function catPkgRow(){_pkgItems.push({Service_ID:'',Qty:1});catPkgRows()}
 function catPkgRows(){var d=window._cat;var opts=function(v){return '<option value="">-</option>'+d.services.filter(function(s){return s.Active=='Yes'}).map(function(s){return '<option value="'+s.Service_ID+'"'+(s.Service_ID==v?' selected':'')+'>'+esc(s.Service_Name)+'</option>'}).join('')};
 var h='';_pkgItems.forEach(function(it,ix){h+='<div style="display:flex;gap:6px;margin-bottom:6px"><select id="cpi_s'+ix+'" style="flex:1">'+opts(it.Service_ID)+'</select><input id="cpi_q'+ix+'" type="number" value="'+it.Qty+'" style="width:70px"><button class="btn s" onclick="_pkgItems.splice('+ix+',1);catPkgRows()">×</button></div>'});
 $('cp_items').innerHTML=h}
-function catPkgSave(id){_pkgItems.forEach(function(it,ix){it.Service_ID=val('cpi_s'+ix);it.Qty=val('cpi_q'+ix)});var items=_pkgItems.filter(function(it){return it.Service_ID});var p={Package_Name:val('cp_name'),Description:val('cp_desc'),Fixed_Price:val('cp_price'),Items:items};if(id)p.Package_ID=id;call('savePackage',p,function(){closeM();toast('✓');vCat()})}
+function catPkgSave(id){_pkgItems.forEach(function(it,ix){it.Service_ID=val('cpi_s'+ix);it.Qty=val('cpi_q'+ix)});var items=_pkgItems.filter(function(it){return it.Service_ID});var p={Package_Name:val('cp_name'),Name_EN:val('cp_en'),Description:val('cp_desc'),Fixed_Price:val('cp_price'),Items:items};if(id)p.Package_ID=id;call('savePackage',p,function(){closeM();toast('✓');vCat()})}
 
 function vUsr(){if(B.user.Role!='Owner'){$('main').innerHTML='<div class="card">Owner only</div>';return}$('main').innerHTML='<div class="sub">...</div>';call('listRoles',{},function(roles){_rolesCache=roles;call('listUsersFull',{},function(us){
 var h='<div class="top"><h1>'+B_T('المستخدمين','Users')+'</h1><button class="btn" onclick="userM(null)">'+B_T('+ مستخدم جديد','+ New user')+'</button> <button class="btn s" onclick="rolesM()">'+B_T('الأدوار والصلاحيات','Roles & permissions')+'</button> <button class="btn s" onclick="nav(\'aud\')">'+B_T('سجل التعديلات','Audit log')+'</button></div><div class="card"><table><tr><th>'+t('name')+'</th><th>'+B_T('الإيميل','Email')+'</th><th>'+B_T('الدور','Role')+'</th><th>'+t('status')+'</th><th></th></tr>';

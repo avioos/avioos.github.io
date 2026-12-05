@@ -126,7 +126,7 @@ function opts(arr,sel,blank){var h=blank?'<option value="">'+blank+'</option>':'
 function val(id){var e=$(id);return e?e.value.trim():''}
 
 /* ---------- dashboard ---------- */
-function vDash(){$('main').innerHTML='<div class="sub">...</div>';call('dashboard',{},function(d){var k=d.kpi,h='<div class="top"><div><h1>'+t('hello')+' '+esc(B.user.Full_Name.split(' ')[0])+'</h1><div class="sub">AVIO OS</div></div><div><button class="btn" onclick="quickLead()">⚡ '+B_T('سريع','Quick')+'</button> <button class="btn s" onclick="leadForm()">'+t('newLead')+'</button></div></div>';
+function vDash(){$('main').innerHTML='<div class="sub">...</div>';call('dashboard',{},function(d){var k=d.kpi,h='<div class="top"><div><h1>'+t('hello')+' '+esc(B.user.Full_Name.split(' ')[0])+'</h1><div class="sub">AVIO OS</div></div><div><button class="btn" onclick="quickLead()">⚡ '+B_T('سريع','Quick')+'</button> <button class="btn s" onclick="leadForm()">'+t('newLead')+'</button> <button class="btn s" onclick="saleForm()">+ عميل جديد</button></div></div>';
 h+='<div class="kp"><div class="k r"><span>'+t('monthSales')+'</span><b>'+money(k.monthSales)+'</b></div><div class="k"><span>'+t('bookings')+'</span><b>'+k.monthBookings+'</b></div><div class="k"><span>'+t('openLeads')+'</span><b>'+k.openLeads+'</b></div>';
 if(k.balance!==undefined)h+='<div class="k"><span>'+t('balance')+'</span><b>'+money(k.balance)+'</b></div><div class="k"><span>'+t('estProfit')+'</span><b>'+money(k.estProfit)+'</b></div>';
 if(k.cashIn!==undefined)h+='<div class="k"><span>'+t('cashIn')+'</span><b>'+money(k.cashIn)+'</b></div><div class="k"><span>'+t('cashOut')+'</span><b>'+money(k.cashOut)+'</b></div>';
@@ -520,6 +520,83 @@ $('in_b').onclick=function(){var n=val('in_n');if(!n)return;call('createIntake',
 function revInt(k,on){call('revokeIntake',{Key:k,restore:on?1:0},function(){intakeM()})}
 
 /* quick lead + alerts */
+
+var SALE={svc:[],acc:[],lines:[]};
+function saleMsg(m,err){var tx=$('toast');if(!tx){return;}tx.textContent=m;tx.className=err?'err':'';tx.style.display='block';setTimeout(function(){tx.style.display='none';},3000);}
+function saleNum(v){var n=Number(String(v==null?'':v).replace(/[^\d.\-]/g,''));return isFinite(n)?n:0;}
+function saleSum(){var s=0;SALE.lines.forEach(function(l){s+=l.qty*l.price;});return Math.round(s*100)/100;}
+function saleForm(){
+  call('listCatalog',{},function(cat){
+    call('listFinance',{limit:1},function(fin){
+      SALE.svc=((cat&&cat.services)||[]).filter(function(s){return s.Active==='Yes';});
+      SALE.acc=(fin&&fin.accounts)||[];
+      SALE.lines=[];
+      var d=new Date(),ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      var h='<h2>عميل جديد + فاتورة</h2>'
+        +'<label>الاسم</label><input id="sl_n">'
+        +'<label>الهاتف</label><input id="sl_p" inputmode="tel">'
+        +'<div class="row2"><div><label>تاريخ المناسبة</label><input type="date" id="sl_d" value="'+ds+'"></div>'
+        +'<div><label>الحساب</label><select id="sl_acc">'+SALE.acc.map(function(a){return '<option value="'+a.Account_ID+'">'+esc(a.Account_Name)+'</option>';}).join('')+'</select></div></div>'
+        +'<label>الصنف</label><div style="display:flex;gap:6px;align-items:center"><select id="sl_s" style="flex:1">'+SALE.svc.map(function(s){return '<option value="'+s.Service_ID+'">'+esc(s.Service_Name)+' — '+money(s.Default_Price)+'</option>';}).join('')+'</select>'
+        +'<input id="sl_q" type="number" min="1" value="1" style="width:74px">'
+        +'<button class="btn s" onclick="saleAdd()">إضافة</button></div>'
+        +'<div id="sl_lines" style="margin-top:8px"></div>'
+        +'<label>الإجمالي (يمكن تعديله)</label><input id="sl_t" inputmode="decimal" oninput="saleCalc(1)">'
+        +'<div class="sub" id="sl_hint" style="margin-top:4px"></div>'
+        +'<label>المدفوع الآن</label><input id="sl_paid" inputmode="decimal" value="0">'
+        +'<div style="margin-top:12px;display:flex;gap:8px"><button class="btn" id="sl_save">حفظ وطباعة الفاتورة</button><button class="btn s" onclick="closeM()">إلغاء</button></div>';
+      openM(h);
+      saleCalc();
+      $('sl_save').onclick=saleSave;
+    });
+  });
+}
+function saleCalc(keepTyped){
+  var s=saleSum(),t=$('sl_t');
+  if(t&&!keepTyped){t.value=s;}
+  var typed=t?saleNum(t.value):s;
+  var diff=Math.round((typed-s)*100)/100;
+  var hint=$('sl_hint');
+  if(hint){hint.textContent=diff<0?('خصم: '+money(-diff)+' EGP'):(diff>0?('إضافات: '+money(diff)+' EGP'):'الإجمالي مطابق للأصناف');}
+  var box=$('sl_lines');
+  if(box){box.innerHTML=SALE.lines.length?SALE.lines.map(function(l,i){return '<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--line)"><span>'+esc(l.name)+' × '+l.qty+'</span><span>'+money(l.qty*l.price)+' <a onclick="saleDel('+i+')" style="cursor:pointer;color:var(--cr)">✕</a></span></div>';}).join(''):'<div class="sub">لم تضف أصناف بعد</div>';}
+}
+function saleAdd(){
+  var id=$('sl_s')?$('sl_s').value:'',q=Math.max(1,Number($('sl_q')?$('sl_q').value:1)||1);
+  var s=SALE.svc.filter(function(x){return x.Service_ID===id;})[0];
+  if(!s){return;}
+  SALE.lines.push({sid:s.Service_ID,name:s.Service_Name,qty:q,price:Number(s.Default_Price)||0});
+  saleCalc();
+}
+function saleDel(i){SALE.lines.splice(i,1);saleCalc();}
+function saleSave(){
+  var name=($('sl_n').value||'').trim(),phone=($('sl_p').value||'').trim();
+  if(!name||!phone){return saleMsg('الاسم والهاتف مطلوبين',1);}
+  if(!SALE.lines.length){return saleMsg('أضف صنف واحد على الأقل',1);}
+  var sum=saleSum(),typed=saleNum($('sl_t').value);
+  if(!(typed>0)){return saleMsg('الإجمالي لازم يكون أكبر من صفر',1);}
+  var disc=Math.max(0,Math.round((sum-typed)*100)/100),add=Math.max(0,Math.round((typed-sum)*100)/100);
+  var accId=$('sl_acc')?$('sl_acc').value:'',paid=saleNum($('sl_paid').value),dateStr=$('sl_d')?$('sl_d').value:'';
+  var btn=$('sl_save');btn.disabled=true;saleMsg('جاري الحفظ...');
+  call('saveClient',{Full_Name:name,Phone:phone,WhatsApp:phone,Lead_Source:'WhatsApp',allowDuplicate:1},function(c){
+    call('createQuote',{Client_ID:c.Client_ID,Addons:SALE.lines.map(function(l){return {Service_ID:l.sid,Qty:l.qty,Unit_Sell_Price:l.price};}),Discount:disc,Additions:add,Notes:'بيع مباشر'},function(q){
+      call('bookQuote',{Quote_ID:q.Quote_ID,Event_Date:dateStr,Event_Name:'بيع - '+name,Event_Type:'Other',confirmClash:1},function(b){
+        if(!b||!b.Event_ID){btn.disabled=false;return saleMsg(b&&b.clash?'التاريخ عليه مناسبة تانية':'مش قادر أحجز المناسبة',1);}
+        var after=function(){
+          call('genEventDocs',{Event_ID:b.Event_ID,kinds:['statement']},function(g){
+            btn.disabled=false;closeM();saleMsg('تم الحفظ وطباعة الفاتورة');
+            var u=g&&g.made&&g.made[0]&&g.made[0].url;
+            if(u){try{window.open(u,'_blank');}catch(e){}}
+          });
+        };
+        if(paid>0){
+          call('collectPayment',{Event_ID:b.Event_ID,Amount:String(paid),Payment_Method:'Cash',Account_ID:accId,ConfirmNow:1,Payment_Type:'Deposit',Idempotency_Key:'sale-'+b.Event_ID},function(){after();});
+        }else{after();}
+      });
+    });
+  });
+}
+
 function quickLead(){var h='<h2>'+B_T('عميل محتمل سريع','Quick lead')+'</h2><label>'+t('name')+'</label><input id="ql_n"><label>'+B_T('رقم الواتساب','WhatsApp')+'</label><input id="ql_p" inputmode="tel"><div class="row2"><div><label>'+t('occasion')+'</label><select id="ql_o">'+opts(B.lists.Occasion_Type)+'</select></div><div><label>'+t('edate')+'</label><input type="date" id="ql_d"></div></div><div style="margin-top:12px"><button class="btn" id="ql_s">'+t('save')+'</button> <button class="btn s" onclick="closeM()">'+t('cancel')+'</button></div>';openM(h,1);
 $('ql_s').onclick=function(){if(!val('ql_n')||!val('ql_p')){toast(B_T('الاسم والرقم مطلوبين','Name and phone required'),1);return}call('quickLead',{Name:val('ql_n'),Phone:val('ql_p').replace(/[\u0660-\u0669]/g,function(c){return c.charCodeAt(0)-1632}),Occasion_Type:val('ql_o'),Event_Date:val('ql_d')},function(r){var wa=String(r.phone).replace(/^0/,'2');var h2='<h2>✓ '+r.Lead_ID+'</h2><div class="sub">'+(r.existed?B_T('العميل موجود من قبل وتم ربط الطلب بيه','Existing client, lead linked'):B_T('تم إنشاء العميل','Client created'))+'</div><div style="margin-top:12px;display:flex;gap:8px"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+wa+'">WhatsApp</a><button class="btn s" onclick="closeM();nav(\'leads\')">'+t('close')+'</button></div>';openM(h2,1)},this)}}
 function alertBanner(d){if(!d.alerts||!d.alerts.length)return '';return '<div class="card" style="margin-bottom:10px"><b>'+B_T('تنبيهات للمراجعة','Alerts to review')+'</b>'+d.alerts.map(function(a){return '<div style="padding:5px 0;cursor:pointer" onclick="eventView(\''+a.Event_ID+'\')">'+(a.type=='depositNone'?'🧾 '+B_T('العربون لسه مش متأكد'+(a.pend?' (دفعة معلّقة '+a.pend+')':''),'Deposit not confirmed'+(a.pend?' (pending '+a.pend+')':'')):a.type=='unpaidSoon'?'💰 '+B_T('متبقي '+a.bal+' والمناسبة بعد '+a.days+' يوم','Balance '+a.bal+' due, event in '+a.days+' days'):a.type=='lowMargin'?'⚠️ '+B_T('هامش ربح منخفض ('+a.pct+'%)','Low margin ('+a.pct+'%)'):'✅ '+B_T('اتحصل بالكامل — راجع وأقفل المناسبة لو خلصت','Fully paid, review and close if done'))+' · '+esc(a.Event_Name)+'</div>'}).join('')+'</div>'}

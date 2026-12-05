@@ -580,7 +580,7 @@ function saleSave(){
   var accId=$('sl_acc')?$('sl_acc').value:'',paid=saleNum($('sl_paid').value),dateStr=$('sl_d')?$('sl_d').value:'';
   var btn=$('sl_save');btn.disabled=true;saleMsg('جاري الحفظ...');
   call('saveClient',{Full_Name:name,Phone:phone,WhatsApp:phone,Lead_Source:'WhatsApp',allowDuplicate:1},function(c){
-    call('createQuote',{Client_ID:c.Client_ID,Addons:SALE.lines.map(function(l){return {Service_ID:l.sid,Qty:l.qty,Unit_Sell_Price:l.price};}),Discount:disc,Additions:add,Discount_Reason:(disc>0?'خصم على الإجمالي':''),Notes:'بيع مباشر'},function(q){
+    call('createQuote',{Client_ID:c.Client_ID,Addons:SALE.lines.map(function(l){return {Service_ID:l.sid,Qty:l.qty,Unit_Sell_Price:l.price};}),Discount:disc,Additions:add,Discount_Reason:(disc>0?'خصم على الإجمالي':''),Transport_Status:'none',Notes:'بيع مباشر'},function(q){
       call('setQuoteStatus',{Quote_ID:q.Quote_ID,Status:'Sent'},function(){
         call('approveQuoteClient',{Quote_ID:q.Quote_ID},function(){
           call('bookQuote',{Quote_ID:q.Quote_ID,Event_Date:dateStr,Event_Name:'بيع - '+name,Event_Type:'Other',confirmClash:1},function(b){

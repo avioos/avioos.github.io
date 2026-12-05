@@ -744,7 +744,7 @@ var _tx=_pbs==='Failed'?B_T('تحضير المناسبة فشل - راجع ال�
 var _el=document.createElement('div'); _el.id='pbBannerFixed';
 _el.style.cssText='position:fixed;left:8px;right:8px;top:34px;z-index:10;padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.5;box-shadow:0 2px 8px rgba(0,0,0,.12);'+_bg;
 _el.textContent=_tx; document.body.appendChild(_el); try{var _mb=document.getElementById('mbox'); if(_mb)_mb.style.marginTop=((_el.getBoundingClientRect().bottom||50)+10)+'px';}catch(e){}
-setTimeout(function(){try{var x=document.getElementById('pbBannerFixed');if(x&&x.parentNode)x.parentNode.removeChild(x);var _mb2=document.getElementById('mbox'); if(_mb2)_mb2.style.marginTop='';}catch(e){}},20000);
+setTimeout(function(){try{var x=document.getElementById('pbBannerFixed');if(x&&x.parentNode)x.parentNode.removeChild(x);var _mb2=document.getElementById('mbox'); if(_mb2)_mb2.style.marginTop='';}catch(e){}},180000);
 setTimeout(function(){try{if(document.getElementById('pbBannerFixed'))eventView(id)}catch(e){}},20000)
 }}catch(_x){}
 var h='<div style="margin-top:10px;border-top:1px solid #E4DCCB;padding-top:8px"><div class="sub">'+B_T('تصوير','Photo consent')+': <select id="pc_s" onchange="setConsent(\''+id+'\',this.value)">'+opts([{v:'',l:'—'},{v:'none',l:B_T('ممنوع','No photos')},{v:'decor',l:B_T('ديكور فقط','Decor only')},{v:'full',l:B_T('كامل','Full')}],e.Photo_Consent||'')+'</select> · '+B_T('النقل','Transport')+': '+tsl(e.Transport_Status)+(e.Transport_Amount?' ('+money(e.Transport_Amount)+')':'')+(e.Late_Mod_Flag=='Yes'?' · <span style="color:#982020">'+B_T('تعديل متأخر','Late modification')+'</span>':'')+'</div>';

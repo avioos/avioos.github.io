@@ -521,6 +521,7 @@ function revInt(k,on){call('revokeIntake',{Key:k,restore:on?1:0},function(){inta
 
 /* quick lead + alerts */
 
+
 var SALE={svc:[],acc:[],lines:[]};
 function saleMsg(m,err){var tx=$('toast');if(!tx){return;}tx.textContent=m;tx.className=err?'err':'';tx.style.display='block';setTimeout(function(){tx.style.display='none';},3000);}
 function saleNum(v){var n=Number(String(v==null?'':v).replace(/[^\d.\-]/g,''));return isFinite(n)?n:0;}
@@ -543,7 +544,7 @@ function saleForm(){
         +'<div id="sl_lines" style="margin-top:8px"></div>'
         +'<label>الإجمالي (يمكن تعديله)</label><input id="sl_t" inputmode="decimal" oninput="saleCalc(1)">'
         +'<div class="sub" id="sl_hint" style="margin-top:4px"></div>'
-        +'<label>المدفوع الآن</label><input id="sl_paid" inputmode="decimal" value="0">'+'<label>سبب الخصم (لو فيه خصم)</label><input id="sl_reason" placeholder="خصم على الإجمالي">'
+        +'<label>المدفوع الآن</label><input id="sl_paid" inputmode="decimal" value="0">'
         +'<div style="margin-top:12px;display:flex;gap:8px"><button class="btn" id="sl_save">حفظ وطباعة الفاتورة</button><button class="btn s" onclick="closeM()">إلغاء</button></div>';
       openM(h);
       saleCalc();
@@ -579,19 +580,23 @@ function saleSave(){
   var accId=$('sl_acc')?$('sl_acc').value:'',paid=saleNum($('sl_paid').value),dateStr=$('sl_d')?$('sl_d').value:'';
   var btn=$('sl_save');btn.disabled=true;saleMsg('جاري الحفظ...');
   call('saveClient',{Full_Name:name,Phone:phone,WhatsApp:phone,Lead_Source:'WhatsApp',allowDuplicate:1},function(c){
-    call('createQuote',{Client_ID:c.Client_ID,Addons:SALE.lines.map(function(l){return {Service_ID:l.sid,Qty:l.qty,Unit_Sell_Price:l.price};}),Discount:disc,Additions:add,Discount_Reason:(disc>0?(($("sl_reason")||{}).value||"خصم على الإجمالي"):""),Notes:'بيع مباشر'},function(q){
-      call('bookQuote',{Quote_ID:q.Quote_ID,Event_Date:dateStr,Event_Name:'بيع - '+name,Event_Type:'Other',confirmClash:1},function(b){
-        if(!b||!b.Event_ID){btn.disabled=false;return saleMsg(b&&b.clash?'التاريخ عليه مناسبة تانية':'مش قادر أحجز المناسبة',1);}
-        var after=function(){
-          call('genEventDocs',{Event_ID:b.Event_ID,kinds:['statement']},function(g){
-            btn.disabled=false;closeM();saleMsg('تم الحفظ وطباعة الفاتورة');
-            var u=g&&g.made&&g.made[0]&&g.made[0].url;
-            if(u){try{window.open(u,'_blank');}catch(e){}}
+    call('createQuote',{Client_ID:c.Client_ID,Addons:SALE.lines.map(function(l){return {Service_ID:l.sid,Qty:l.qty,Unit_Sell_Price:l.price};}),Discount:disc,Additions:add,Discount_Reason:(disc>0?'خصم على الإجمالي':''),Notes:'بيع مباشر'},function(q){
+      call('setQuoteStatus',{Quote_ID:q.Quote_ID,Status:'Sent'},function(){
+        call('approveQuoteClient',{Quote_ID:q.Quote_ID},function(){
+          call('bookQuote',{Quote_ID:q.Quote_ID,Event_Date:dateStr,Event_Name:'بيع - '+name,Event_Type:'Other',confirmClash:1},function(b){
+            if(!b||!b.Event_ID){btn.disabled=false;return saleMsg(b&&b.clash?'التاريخ عليه مناسبة تانية':'مش قادر أحجز المناسبة',1);}
+            var after=function(){
+              call('genEventDocs',{Event_ID:b.Event_ID,kinds:['statement']},function(g){
+                btn.disabled=false;closeM();saleMsg('تم الحفظ وطباعة الفاتورة');
+                var u=g&&g.made&&g.made[0]&&g.made[0].url;
+                if(u){try{window.open(u,'_blank');}catch(e){}}
+              });
+            };
+            if(paid>0){
+              call('collectPayment',{Event_ID:b.Event_ID,Amount:String(paid),Payment_Method:'Cash',Account_ID:accId,ConfirmNow:1,Payment_Type:'Deposit',Idempotency_Key:'sale-'+b.Event_ID},function(){after();});
+            }else{after();}
           });
-        };
-        if(paid>0){
-          call('collectPayment',{Event_ID:b.Event_ID,Amount:String(paid),Payment_Method:'Cash',Account_ID:accId,ConfirmNow:1,Payment_Type:'Deposit',Idempotency_Key:'sale-'+b.Event_ID},function(){after();});
-        }else{after();}
+        });
       });
     });
   });

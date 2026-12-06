@@ -246,17 +246,18 @@ function payload(){var p=pkgById(S.pkg),wa=D.same?normPhone(D.phone):normPhone(D
  return o}
 function showAlert(m){var a=$('#alert');if(a){a.textContent=m;a.classList.add('on');a.scrollIntoView({block:'center'})}}
 function submit(){if(S.busy)return;if(/PASTE_|^$/.test(C.backend.key)){showAlert('الصفحة لسه مش متوصلة بالنظام. فريق AVIO هيفعّلها قريب.');return}
- S.busy=true;var b=$('#nx');b.disabled=true;b.textContent='جاري الإرسال...';var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){ctl&&ctl.abort()},70000);
- var T0=performance.now(),body=JSON.stringify(payload()),x=new XMLHttpRequest();window.AVIO_LAST={bytes:body.length,t0:T0};
- x.open('POST',C.backend.endpoint,true);x.setRequestHeader('Content-Type','text/plain;charset=utf-8');x.timeout=70000;
- x.upload.onprogress=function(ev){if(ev.lengthComputable){var p=Math.min(99,Math.round(ev.loaded/ev.total*100));b.textContent=p<100?'جاري رفع الإيصال '+p+'%':'جاري التأكيد...'}};
- x.upload.onload=function(){b.textContent='جاري التأكيد...'};
- function fail(){S.busy=false;b.disabled=false;b.textContent='إعادة المحاولة';showAlert('الاتصال ضعيف ومش متأكدين إن الطلب وصل. اضغطي "إعادة المحاولة". مش هيتسجل مرتين.')}
- x.onerror=fail;x.ontimeout=fail;
- x.onload=function(){var r;try{r=JSON.parse(x.responseText)}catch(e){return fail()}
+ S.busy=true;var b=$('#nx');b.disabled=true;b.textContent='جاري الإرسال...';
+ var T0=performance.now(),body=JSON.stringify(payload());window.AVIO_LAST={bytes:body.length,t0:T0};
+ var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){ctl&&ctl.abort()},70000);
+ b.textContent='جاري رفع الإيصال...';
+ fetch(C.backend.endpoint,{method:'POST',body:body,signal:ctl?ctl.signal:undefined}).then(function(res){
+   return res.text().then(function(t){return {s:res.status,t:t}})}).then(function(res){
+  clearTimeout(to);var r=null;try{r=JSON.parse(res.t)}catch(e){}
+  window.AVIO_LAST.status=res.s;window.AVIO_LAST.head=(res.t||'').slice(0,80);
+  if(!r){S.busy=false;b.disabled=false;b.textContent='إعادة المحاولة';showAlert('الاتصال ضعيف ومش متأكدين إن الطلب وصل. اضغطي "إعادة المحاولة". مش هيتسجل مرتين.');return}
   S.busy=false;window.AVIO_LAST.ms=Math.round(performance.now()-T0);
-  if(r&&r.ok&&r.booking===true){done(r)}else if(r&&r.ok){b.disabled=false;b.textContent='إرسال الطلب';showAlert('النظام لسه بيتجهز لاستقبال الحجز. فريق AVIO هيفعّله قريب.')}else{b.disabled=false;b.textContent='إرسال الطلب';showAlert((r&&r.error)||'تعذّر إرسال الطلب. جرّبي تاني.')}};
- x.send(body)}
+  if(r.ok&&r.booking===true){done(r)}else if(r.ok){b.disabled=false;b.textContent='إرسال الطلب';showAlert('النظام لسه بيتجهز لاستقبال الحجز. فريق AVIO هيفعّله قريب.')}else{b.disabled=false;b.textContent='إرسال الطلب';showAlert(r.error||'تعذّر إرسال الطلب. جرّبي تاني.')}
+ }).catch(function(e){clearTimeout(to);S.busy=false;b.disabled=false;b.textContent='إعادة المحاولة';window.AVIO_LAST.err=String(e&&e.name||e);showAlert('الاتصال ضعيف ومش متأكدين إن الطلب وصل. اضغطي "إعادة المحاولة". مش هيتسجل مرتين.')})}
 function done(r){var ref=r.ref||S.ref,pay=S.intent==='pay';try{sessionStorage.removeItem('avioRef')}catch(e){}
  var m=C.msgs.received.replace('[REF]',ref)+(pay?'\n\n'+C.msgs.payment:'');
  var nums=(C.handoff&&C.handoff.numbers)||[];function waUrl(n){return 'https://wa.me/'+String(n).replace(/\D/g,'').replace(/^0/,'20')+'?text='+encodeURIComponent(hmsg)}

@@ -114,7 +114,9 @@ window.AVIO_CONTENT = {
       image: null, diff: 'أكبر عدد كراسي وستائر جانبية وساوند صغير.' }
   ],
   addons: [
-    { id: 'dj', name: 'دي جي كامل', price: 1900, priceConfirmed: true }  /* catalog: DJ as add-on 1,900 */
+    { id: 'dj', name: 'دي جي كامل', price: 1900, priceConfirmed: true },  /* catalog: DJ as add-on 1,900 */
+    /* mini sound: two large speakers - Hany's own price list, sell 800 (cost 700) */
+    { id: 'mini', name: 'دي جي ميني سوند — سماعتين كبار، صوت نقي يغطي المكان', price: 800, priceConfirmed: true }
   ],
   why: [
     ['تصميم شخصي', 'كل تجهيز بيتصمم على ذوقك ومكانك.'],

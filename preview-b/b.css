@@ -254,6 +254,10 @@ details p{margin:0 0 16px;font-size:13.5px;color:#b8afa2;line-height:1.9}
   .sticky span{white-space:nowrap}
 }
 
+/* summary: keep each price on one line even next to a long add-on name */
+.sheet .sum div>span:last-child{white-space:nowrap;flex:0 0 auto}
+.sheet .sum div>span:first-child{flex:1 1 auto;min-width:0}
+
 /* ---------- booking sheet: keep the funnel's light surface readable ---------- */
 .sheet{color:#161310;background:#f6f1ea}
 .sheet h2,.sheet h3,.sheet .sh-hd h2{color:#161310;font-family:var(--hd);font-weight:300}

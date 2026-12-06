@@ -280,3 +280,14 @@ details p{margin:0 0 16px;font-size:13.5px;color:#b8afa2;line-height:1.9}
   .sticky,.sticky.on{transition:none}
   *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
 }
+
+/* mobile tap targets: 44px minimum (audit 2026-12-06) */
+.tab{min-height:44px}
+button.x,.sheet .x{width:44px;height:44px}
+.vcn button{min-height:44px;min-width:64px}
+/* landscape phones: slim the fixed booking bar */
+@media (max-height:450px){
+  .sticky{padding-block:6px calc(6px + env(safe-area-inset-bottom))}
+  .sticky .btn{min-height:44px}
+  .rail{padding-block:8px}
+}

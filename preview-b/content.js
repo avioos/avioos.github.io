@@ -31,11 +31,11 @@ window.AVIO_CONTENT = {
       { no: 'ACT I — THE ROOM', h: ['أول ما تدخلي،', 'المكان يكون اتغيّر.'],
         p: 'قماش، إضاءة، وحروف باسمكم. نفس المكان، بس بإحساس تاني خالص.',
         slot: 'صورة من شغل AVIO',
-        media: { type: 'image', name: 'home-1', alt: 'تجهيز خطوبة في بيت', publish: false } },
+        media: { type: 'image', name: 'home-1', widths: [480,719], ratio: '719/762', sizes: '(min-width:760px) 50vw, 90vw', alt: 'تجهيز خطوبة في شقة: ستائر بيضاء وورد أحمر ومراية', publish: true } },
       { no: 'ACT II — THE DETAIL', h: ['كل تفصيلة', 'ليها مكان.'],
         p: 'الكرسي، الحروف، حبل اللمبات، ومكان الكوشة — كله بيتظبط على مساحتك.',
         slot: 'صورة من شغل AVIO',
-        media: { type: 'image', name: 'setup-collage', alt: 'تفاصيل التجهيز', publish: false } }
+        media: { type: 'image', name: 'cafe-2', widths: [480,960], ratio: '1/1', sizes: '(min-width:760px) 50vw, 90vw', alt: 'ثلاث لقطات لنفس التجهيز الأبيض في الكافيه', publish: true } }
     ]
   },
   problem: {

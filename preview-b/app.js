@@ -274,7 +274,7 @@ function bookingFetch(body,tries){
  return fetch(C.backend.endpoint,{method:'POST',body:body}).then(function(res){
   return res.text().then(function(t){return {s:res.status,t:t}})}).then(function(res){
   var j=null;try{j=JSON.parse(res.t)}catch(e){}
-  if(j&&j.busy===true&&tries<2){
+  if(j&&j.busy===true&&tries<2&&(typeof j.retry_after!=='number'||j.retry_after<=10)){
    var wait=(typeof j.retry_after==='number'?j.retry_after:2)*1000;
    window.AVIO_LAST.retries=(tries+1);
    return new Promise(function(ok){setTimeout(ok,wait)}).then(function(){return bookingFetch(body,tries+1)});

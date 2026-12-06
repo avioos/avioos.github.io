@@ -18,10 +18,11 @@ if(!S.ref){S.ref='W'+Date.now().toString(36).toUpperCase()+Math.random().toStrin
 function total(){var p=pkgById(S.pkg),t=priceOf(p);if(t==null)return null;C.addons.forEach(function(a){if(S.addons[a.id]){var ap=priceOf(a);if(ap==null)t=null;else if(t!=null)t+=ap}});return t}
 /* ---------- page render ---------- */
 function visible(m){return m&&(m.publish||PREVIEW)}
-function mediaEl(m){if(!visible(m))return null;var IL=window.AVIO_INLINE||{};if(m.type!=='video'&&m.name&&IL[m.name]){var im2=document.createElement('img');im2.src=IL[m.name];im2.alt=m.alt||'';im2.decoding='async';return im2}var e,B='assets/'+(m.type==='video'?'video/':'gallery/');
+function mediaEl(m){if(!visible(m))return null;var e,B='assets/'+(m.type==='video'?'video/':'gallery/');
  if(m.type==='video'){e=document.createElement('video');if(m.name){if(m.webm!==false&&m.name==='reel-promo'){var w=document.createElement('source');w.src=B+m.name+'.webm';w.type='video/webm';e.appendChild(w)}var s2=document.createElement('source');s2.src=B+m.name+'.mp4';s2.type='video/mp4';e.appendChild(s2);e.poster=B+m.name+'-poster.jpg'}else e.src=m.src;e.muted=true;e.loop=true;e.playsInline=true;e.preload='none';e.setAttribute('aria-label',m.alt||'');return e}
- e=document.createElement('picture');if(m.name){var so=document.createElement('source');so.type='image/webp';var set=B+m.name+'-480.webp 480w, '+B+m.name+'-960.webp 960w';if(m.native)set+=', '+B+m.name+'-'+m.native+'.webp '+m.native+'w';so.srcset=set;so.sizes=m.sizes||'(min-width:760px) 33vw, 50vw';e.appendChild(so)}
- var im=document.createElement('img');im.src=m.name?B+m.name+'-960.jpg':m.src;im.alt=m.alt||'';im.loading='lazy';im.decoding='async';e.appendChild(im);return e}
+ e=document.createElement('picture');var wid=(m.widths&&m.widths.length)?m.widths:[960];
+ if(m.name){var so=document.createElement('source');so.type='image/webp';so.srcset=wid.map(function(w){return B+m.name+'-'+w+'.webp '+w+'w'}).join(', ');so.sizes=m.sizes||'(min-width:760px) 33vw, 50vw';e.appendChild(so)}
+ var im=document.createElement('img');im.src=m.name?B+m.name+'-'+wid[wid.length-1]+'.jpg':m.src;im.alt=m.alt||'';im.decoding='async';if(m.priority){im.loading='eager';im.setAttribute('fetchpriority','high')}else{im.loading='lazy'}e.appendChild(im);return e}
 function slot(txt){return '<div class="slot"><b>'+esc(txt)+'</b>سيتم إضافة صورة حقيقية من شغل AVIO</div>'}
 function render(){
  document.title=C.seo.title;var md=$('meta[name=description]');if(md)md.content=C.seo.desc;
@@ -233,8 +234,8 @@ function pickReceipt(f){clearBad();if(!f)return;var okT=['image/jpeg','image/png
  if(f.size>20*1024*1024){bad('receipt','الصورة كبيرة قوي. اختاري صورة أصغر.');return}
  var rd=new FileReader();rd.onerror=function(){bad('receipt','تعذّر قراءة الصورة. جرّبي صورة تانية.')};
  rd.onload=function(){var im=new Image();im.onerror=function(){bad('receipt','الصورة دي مش بتفتح. جرّبي صورة تانية.')};im.onload=function(){
-  var MAX=1800,w=im.width,h=im.height,k=Math.min(1,MAX/Math.max(w,h)),cv=document.createElement('canvas');cv.width=Math.round(w*k);cv.height=Math.round(h*k);var cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(im,0,0,cv.width,cv.height);
-  var q=.86,url=cv.toDataURL('image/jpeg',q);while(url.length>4200000&&q>.4){q-=.12;url=cv.toDataURL('image/jpeg',q)}
+  var MAX=1400,w=im.width,h=im.height,k=Math.min(1,MAX/Math.max(w,h)),cv=document.createElement('canvas');cv.width=Math.round(w*k);cv.height=Math.round(h*k);var cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(im,0,0,cv.width,cv.height);
+  var q=.74,url=cv.toDataURL('image/jpeg',q);while(url.length>550000&&q>.4){q-=.08;url=cv.toDataURL('image/jpeg',q)}
   if(url.length>4200000){bad('receipt','الصورة كبيرة قوي. اختاري صورة أصغر.');return}
   S.receipt={url:url,mime:'image/jpeg',b64:url.split(',')[1]};save();draw();var d=$('#w_receipt');if(d)d.scrollIntoView({block:'center'})};im.src=rd.result};rd.readAsDataURL(f)}
 /* ---------- submit ---------- */
@@ -246,12 +247,26 @@ function payload(){var p=pkgById(S.pkg),wa=D.same?normPhone(D.phone):normPhone(D
 function showAlert(m){var a=$('#alert');if(a){a.textContent=m;a.classList.add('on');a.scrollIntoView({block:'center'})}}
 function submit(){if(S.busy)return;if(/PASTE_|^$/.test(C.backend.key)){showAlert('الصفحة لسه مش متوصلة بالنظام. فريق AVIO هيفعّلها قريب.');return}
  S.busy=true;var b=$('#nx');b.disabled=true;b.textContent='جاري الإرسال...';var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){ctl&&ctl.abort()},70000);
- fetch(C.backend.endpoint,{method:'POST',credentials:'omit',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload()),signal:ctl?ctl.signal:undefined}).then(function(r){return r.text()}).then(function(t){clearTimeout(to);var r;try{r=JSON.parse(t)}catch(e){throw new Error('bad')}
-  S.busy=false;if(r&&r.ok&&r.booking===true){done(r)}else if(r&&r.ok){b.disabled=false;b.textContent='إرسال الطلب';showAlert('النظام لسه بيتجهز لاستقبال الحجز. فريق AVIO هيفعّله قريب.')}else{b.disabled=false;b.textContent='إرسال الطلب';showAlert((r&&r.error)||'تعذّر إرسال الطلب. جرّبي تاني.')}}).catch(function(){clearTimeout(to);S.busy=false;b.disabled=false;b.textContent='إعادة المحاولة';showAlert('الاتصال ضعيف ومش متأكدين إن الطلب وصل. اضغطي "إعادة المحاولة". مش هيتسجل مرتين.')})}
+ var T0=performance.now(),body=JSON.stringify(payload()),x=new XMLHttpRequest();window.AVIO_LAST={bytes:body.length,t0:T0};
+ x.open('POST',C.backend.endpoint,true);x.setRequestHeader('Content-Type','text/plain;charset=utf-8');x.timeout=70000;
+ x.upload.onprogress=function(ev){if(ev.lengthComputable){var p=Math.min(99,Math.round(ev.loaded/ev.total*100));b.textContent=p<100?'جاري رفع الإيصال '+p+'%':'جاري التأكيد...'}};
+ x.upload.onload=function(){b.textContent='جاري التأكيد...'};
+ function fail(){S.busy=false;b.disabled=false;b.textContent='إعادة المحاولة';showAlert('الاتصال ضعيف ومش متأكدين إن الطلب وصل. اضغطي "إعادة المحاولة". مش هيتسجل مرتين.')}
+ x.onerror=fail;x.ontimeout=fail;
+ x.onload=function(){var r;try{r=JSON.parse(x.responseText)}catch(e){return fail()}
+  S.busy=false;window.AVIO_LAST.ms=Math.round(performance.now()-T0);
+  if(r&&r.ok&&r.booking===true){done(r)}else if(r&&r.ok){b.disabled=false;b.textContent='إرسال الطلب';showAlert('النظام لسه بيتجهز لاستقبال الحجز. فريق AVIO هيفعّله قريب.')}else{b.disabled=false;b.textContent='إرسال الطلب';showAlert((r&&r.error)||'تعذّر إرسال الطلب. جرّبي تاني.')}};
+ x.send(body)}
 function done(r){var ref=r.ref||S.ref,pay=S.intent==='pay';try{sessionStorage.removeItem('avioRef')}catch(e){}
  var m=C.msgs.received.replace('[REF]',ref)+(pay?'\n\n'+C.msgs.payment:'');
- var wa=C.whatsapp?'https://wa.me/'+C.whatsapp.replace(/\D/g,'')+'?text='+encodeURIComponent('أهلاً AVIO، أنا '+D.name.trim()+' وده رقم طلبي: '+ref):'';
- box.innerHTML='<div class="done"><div class="ck">✓</div><h2 style="font-size:26px">'+(pay?'استلمنا بيانات التحويل':'وصلنا طلبك')+'</h2><div class="stt">رقم الطلب</div><div class="refb">'+esc(ref)+'</div><pre>'+esc(m)+'</pre>'+(pay?'<div class="alert on" style="background:#fff3cd;color:#664d03">حالة الدفع: في انتظار المراجعة. الحجز لسه مش مؤكد.</div>':'')+(wa?'<a class="btn p" style="margin-top:14px;width:100%" href="'+esc(wa)+'" target="_blank" rel="noopener">كلمينا على واتساب</a>':'')+'<button class="btn o" id="cl" style="margin-top:12px;width:100%">إغلاق</button></div>';$('#cl').onclick=closeForm;S.receipt=null;D.consent=false}
+ var nums=(C.handoff&&C.handoff.numbers)||[];function waUrl(n){return 'https://wa.me/'+String(n).replace(/\D/g,'').replace(/^0/,'20')+'?text='+encodeURIComponent(hmsg)}
+ var p=pkgById(S.pkg),ad=C.addons.filter(function(x){return S.addons[x.id]}).map(function(x){return x.name}).join('، ');
+ var hmsg=['أهلاً AVIO، أنا '+D.name.trim()+'.','رقم الطلب: '+ref,'الباقة: '+p.name+(ad?' + '+ad:''),'الإجمالي: '+(total()==null?'-':money(total())),pay?'المبلغ المحوّل: '+money(Number(digits(D.amount)))+' على '+D.vcsel:'الطلب: حجز بدون تحويل',pay&&D.tx.trim()?'رقم العملية: '+D.tx.trim():'','تاريخ المناسبة: '+D.date+(D.time?' '+D.time:''),'المكان: '+D.venue+(D.loc.trim()?' - '+D.loc.trim():''),'موبايل: '+normPhone(D.phone),'','شكرًا لاختياركم AVIO. بعتنا الإيصال ومستنيين مراجعة حالة الدفع.'].filter(function(l,i,arr){return l!==''||arr[i-1]!==''}).join('\n');
+ var h='';if(nums.length){h='<a class="btn p" id="wa1" style="margin-top:14px;width:100%" href="'+esc(waUrl(nums[0]))+'">كمّلي على واتساب</a>'+(nums[1]?'<a class="btn o" style="margin-top:10px;width:100%" href="'+esc(waUrl(nums[1]))+'">أو ابعتي للرقم التاني</a>':'')+'<div class="stt" id="wcd" style="margin-top:10px;text-align:center"></div>'}
+ box.innerHTML='<div class="done"><div class="ck">✓</div><h2 style="font-size:26px">'+(pay?'استلمنا بيانات التحويل':'وصلنا طلبك')+'</h2><div class="stt">رقم الطلب</div><div class="refb">'+esc(ref)+'</div><pre>'+esc(m)+'</pre>'+(pay?'<div class="alert on" style="background:#fff3cd;color:#664d03">حالة الدفع: في انتظار المراجعة. الحجز لسه مش مؤكد.</div>':'')+h+'<button class="btn o" id="cl" style="margin-top:12px;width:100%">إغلاق</button></div>';$('#cl').onclick=function(){clearInterval(tm);closeForm()};S.receipt=null;D.consent=false;
+ var tm=null;if(nums.length&&(C.handoff.autoSeconds||0)>0){var left=C.handoff.autoSeconds,cd=$('#wcd');cd.textContent='هنحوّلك على واتساب خلال '+left+' ثواني';window.AVIO_HANDOFF={url:waUrl(nums[0]),msg:hmsg};
+  tm=setInterval(function(){left--;if(left<=0){clearInterval(tm);if(!C.handoff.noRedirect)location.href=waUrl(nums[0])}else cd.textContent='هنحوّلك على واتساب خلال '+left+' ثواني'},1000);
+  $('#wa1').addEventListener('click',function(){clearInterval(tm)});$$('.done .btn.o').forEach(function(x){x.addEventListener('click',function(){clearInterval(tm)})})}}
 ov.addEventListener('click',function(e){if(e.target===ov)closeForm()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ov.classList.contains('on'))closeForm()});
 render();

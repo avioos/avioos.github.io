@@ -250,14 +250,16 @@ function submit(){if(S.busy)return;if(/PASTE_|^$/.test(C.backend.key)){showAlert
  var T0=performance.now(),body=JSON.stringify(payload());window.AVIO_LAST={bytes:body.length,t0:T0};
  var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){ctl&&ctl.abort()},70000);
  b.textContent='جاري رفع الإيصال...';
+ var st1=setTimeout(function(){if(S.busy)b.textContent='جاري التأكيد...'},1200);
+ var st2=setTimeout(function(){if(S.busy)b.textContent='لسه بنأكد الحجز... استنى ثانية'},7000);
  fetch(C.backend.endpoint,{method:'POST',body:body,signal:ctl?ctl.signal:undefined}).then(function(res){
    return res.text().then(function(t){return {s:res.status,t:t}})}).then(function(res){
-  clearTimeout(to);var r=null;try{r=JSON.parse(res.t)}catch(e){}
+  clearTimeout(to);clearTimeout(st1);clearTimeout(st2);var r=null;try{r=JSON.parse(res.t)}catch(e){}
   window.AVIO_LAST.status=res.s;window.AVIO_LAST.head=(res.t||'').slice(0,80);
   if(!r){S.busy=false;b.disabled=false;b.textContent='إعادة المحاولة';showAlert('الاتصال ضعيف ومش متأكدين إن الطلب وصل. اضغطي "إعادة المحاولة". مش هيتسجل مرتين.');return}
   S.busy=false;window.AVIO_LAST.ms=Math.round(performance.now()-T0);
   if(r.ok&&r.booking===true){done(r)}else if(r.ok){b.disabled=false;b.textContent='إرسال الطلب';showAlert('النظام لسه بيتجهز لاستقبال الحجز. فريق AVIO هيفعّله قريب.')}else{b.disabled=false;b.textContent='إرسال الطلب';showAlert(r.error||'تعذّر إرسال الطلب. جرّبي تاني.')}
- }).catch(function(e){clearTimeout(to);S.busy=false;b.disabled=false;b.textContent='إعادة المحاولة';window.AVIO_LAST.err=String(e&&e.name||e);showAlert('الاتصال ضعيف ومش متأكدين إن الطلب وصل. اضغطي "إعادة المحاولة". مش هيتسجل مرتين.')})}
+ }).catch(function(e){clearTimeout(to);clearTimeout(st1);clearTimeout(st2);S.busy=false;b.disabled=false;b.textContent='إعادة المحاولة';window.AVIO_LAST.err=String(e&&e.name||e);showAlert('الاتصال ضعيف ومش متأكدين إن الطلب وصل. اضغطي "إعادة المحاولة". مش هيتسجل مرتين.')})}
 function done(r){var ref=r.ref||S.ref,pay=S.intent==='pay';try{sessionStorage.removeItem('avioRef')}catch(e){}
  var m=C.msgs.received.replace('[REF]',ref)+(pay?'\n\n'+C.msgs.payment:'');
  var nums=(C.handoff&&C.handoff.numbers)||[];function waUrl(n){return 'https://wa.me/'+String(n).replace(/\D/g,'').replace(/^0/,'20')+'?text='+encodeURIComponent(hmsg)}

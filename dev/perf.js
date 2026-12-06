@@ -57,6 +57,14 @@
   var _logout = window.logout;
   window.logout = function () { try { localStorage.removeItem(BS_KEY) } catch (e) { } return _logout.apply(null, arguments) };
 
+  /* the app's own boot call runs before this file loads, so also capture whatever
+     bootstrap result the page is already holding */
+  if (B && B.user) jset(BS_KEY, B);
+  else {
+    var ivB = setInterval(function () { if (B && B.user) { jset(BS_KEY, B); clearInterval(ivB) } }, 300);
+    setTimeout(function () { clearInterval(ivB) }, 20000);
+  }
+
   var _start = window.start;
   window.start = function () {
     var c = jget(BS_KEY);

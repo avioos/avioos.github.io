@@ -68,7 +68,9 @@ window.AVIO_CONTENT = {
  ] },
  { id: 'outdoor', label: 'أوت دور', items: [
    { type: 'image', name: 'outdoor-1', widths: [480,600], ratio: '3/4', publish: true, sizes: '(min-width:760px) 33vw, 70vw',
-     alt: 'تجهيز خطوبة أوت دور: ستائر حمراء مخملية وحروف دهبي على عشب' }
+     alt: 'تجهيز خطوبة أوت دور: ستائر حمراء مخملية وحروف دهبي على عشب' },
+   { type: 'image', name: 'outdoor-3', widths: [480,960], ratio: '1086/1448', publish: true, sizes: '(min-width:760px) 33vw, 70vw',
+     alt: 'تجهيز خطوبة أوت دور: ممر عشب وكراسي دهبي وستائر بيضاء وفوانيس' }
  ] },
  { id: 'hall', label: 'قاعة', items: [
    { type: 'image', name: 'hall-1', widths: [480,901], ratio: '901/1600', publish: true, sizes: '(min-width:760px) 33vw, 70vw',
@@ -158,3 +160,4 @@ window.AVIO_CONTENT = {
     payment: 'تم استلام بيانات التحويل والإيصال بنجاح.\n\nحالة الدفع: في انتظار المراجعة.\n\nسيتم تأكيد الحجز بعد مراجعة التحويل من فريق AVIO.'
   }
 };
+

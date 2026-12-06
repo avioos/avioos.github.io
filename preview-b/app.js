@@ -257,7 +257,7 @@ function submit(){if(S.busy)return;if(/PASTE_|^$/.test(C.backend.key)){showAlert
   window.AVIO_LAST.status=res.s;window.AVIO_LAST.head=(res.raw||'').slice(0,80);
   if(!r){S.busy=false;b.disabled=false;b.textContent='إعادة المحاولة';showAlert('الاتصال ضعيف ومش متأكدين إن الطلب وصل. اضغطي "إعادة المحاولة". مش هيتسجل مرتين.');return}
   S.busy=false;window.AVIO_LAST.ms=Math.round(performance.now()-T0);
-  if(r.ok&&r.booking===true){var rec=S.receipt;window.AVIO_REC=rec||null;done(r);if(rec&&deferReceipt())sendReceipt(S.ref,rec)}else if(r.ok){b.disabled=false;b.textContent='إرسال الطلب';showAlert('النظام لسه بيتجهز لاستقبال الحجز. فريق AVIO هيفعّله قريب.')}else{b.disabled=false;b.textContent='إرسال الطلب';showAlert(r.error||'تعذّر إرسال الطلب. جرّبي تاني.')}
+  if(r.ok&&r.booking===true){var rec=S.receipt;done(r);if(rec&&deferReceipt())sendReceipt(S.ref,rec)}else if(r.ok){b.disabled=false;b.textContent='إرسال الطلب';showAlert('النظام لسه بيتجهز لاستقبال الحجز. فريق AVIO هيفعّله قريب.')}else{b.disabled=false;b.textContent='إرسال الطلب';showAlert(r.error||'تعذّر إرسال الطلب. جرّبي تاني.')}
  }).catch(function(e){clearTimeout(to);clearTimeout(st1);clearTimeout(st2);S.busy=false;b.disabled=false;b.textContent='إعادة المحاولة';window.AVIO_LAST.err=String(e&&e.name||e);showAlert('الاتصال ضعيف ومش متأكدين إن الطلب وصل. اضغطي "إعادة المحاولة". مش هيتسجل مرتين.')})}
 /* ---------- receipt upload: its own call, after the confirmation is on screen ----------
    Never blocks the client and never shows an error: the lead is already in and the
@@ -294,29 +294,16 @@ function sendReceipt(ref,rec){
   window.AVIO_RECEIPT.ms=Math.round(performance.now()-window.AVIO_RECEIPT.t0);
   window.AVIO_RECEIPT.ok=receiptOk(j);window.AVIO_RECEIPT.raw=String(t).slice(0,200);window.AVIO_RECEIPT.done=true;
  }).catch(function(e){window.AVIO_RECEIPT.err=String((e&&e.name)||e);window.AVIO_RECEIPT.done=true})}
-/* The receipt on its way to WhatsApp. wa.me cannot carry a file, so:
-   - where the browser can share files, one button hands the image AND the same text
-     to the phone's own share sheet, and the client picks WhatsApp there;
-   - where it cannot, the button saves the image to the phone and the client attaches
-     it in WhatsApp themselves. Nothing is ever uploaded to a public link. */
-function recFile(rec){try{var bin=atob(rec.b64),arr=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new File([arr],'receipt.jpg',{type:rec.mime||'image/jpeg'})}catch(e){return null}}
-function canShareFile(f){try{return !!(f&&navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){return false}}
-function saveRec(rec){var a=document.createElement('a');a.href=rec.url||('data:'+(rec.mime||'image/jpeg')+';base64,'+rec.b64);a.download='receipt.jpg';document.body.appendChild(a);a.click();a.remove()}
 function done(r){var ref=r.ref||S.ref,pay=S.intent==='pay';try{sessionStorage.removeItem('avioRef')}catch(e){}
  var m=C.msgs.received.replace('[REF]',ref)+(pay?'\n\n'+C.msgs.payment:'');
  var nums=(C.handoff&&C.handoff.numbers)||[];function waUrl(n){return 'https://wa.me/'+String(n).replace(/\D/g,'').replace(/^0/,'20')+'?text='+encodeURIComponent(hmsg)}
  var p=pkgById(S.pkg),ad=C.addons.filter(function(x){return S.addons[x.id]}).map(function(x){return x.name}).join('، ');
  var hmsg=['أهلاً AVIO، أنا '+D.name.trim()+'.','رقم الطلب: '+ref,'الباقة: '+p.name+(ad?' + '+ad:''),'الإجمالي: '+(total()==null?'-':money(total())),pay?'المبلغ المحوّل: '+money(Number(digits(D.amount)))+' على '+D.vcsel:'الطلب: حجز بدون تحويل',pay&&D.tx.trim()?'رقم العملية: '+D.tx.trim():'','تاريخ المناسبة: '+D.date+(D.time?' '+D.time:''),'المكان: '+D.venue+(D.loc.trim()?' - '+D.loc.trim():''),'موبايل: '+normPhone(D.phone),'','شكرًا لاختياركم AVIO. بعتنا الإيصال ومستنيين مراجعة حالة الدفع.'].filter(function(l,i,arr){return l!==''||arr[i-1]!==''}).join('\n');
- var rec=window.AVIO_REC,rfile=rec?recFile(rec):null,sharable=canShareFile(rfile);
- var h='';if(nums.length){h=(sharable?'<button class="btn p" id="washare" style="margin-top:14px;width:100%">ابعتي الإيصال مع الرسالة</button>':'<a class="btn p" id="wa1" style="margin-top:14px;width:100%" href="'+esc(waUrl(nums[0]))+'">كمّلي على واتساب</a>')+
-  (sharable?'<a class="btn o" id="wa1" style="margin-top:10px;width:100%" href="'+esc(waUrl(nums[0]))+'">أو ابعتي الرسالة من غير الإيصال</a>':'')+
+ var h='';if(nums.length){h='<a class="btn p" id="wa1" style="margin-top:14px;width:100%" href="'+esc(waUrl(nums[0]))+'">ابعتي الرسالة على واتساب</a>'+
   (nums[1]?'<a class="btn o" style="margin-top:10px;width:100%" href="'+esc(waUrl(nums[1]))+'">أو ابعتي للرقم التاني</a>':'')+
-  (rec&&!sharable?'<button class="btn o" id="wasave" style="margin-top:10px;width:100%">احفظي الإيصال عشان تبعتيه مع الرسالة</button>':'')+
   '<div class="stt" id="wcd" style="margin-top:10px;text-align:center"></div>'}
  box.innerHTML='<div class="done"><div class="ck">✓</div><h2 style="font-size:26px">'+(pay?'استلمنا بيانات التحويل':'وصلنا طلبك')+'</h2><div class="stt">رقم الطلب</div><div class="refb">'+esc(ref)+'</div>'+(pay?'<div class="alert on" style="background:#fff3cd;color:#664d03">حالة الدفع: في انتظار المراجعة. الحجز لسه مش مؤكد.</div>':'')+h+'<pre>'+esc(m)+'</pre><button class="btn o" id="cl" style="margin-top:12px;width:100%">إغلاق</button></div>';$('#cl').onclick=function(){clearInterval(tm);closeForm()};S.receipt=null;D.consent=false;
- var ws=$('#washare');if(ws)ws.addEventListener('click',function(){if(tm)clearInterval(tm);try{navigator.share({files:[rfile],text:hmsg}).catch(function(){})}catch(e){}});
- var wsv=$('#wasave');if(wsv)wsv.addEventListener('click',function(){if(tm)clearInterval(tm);saveRec(rec)});
- var tm=null;if(nums.length&&(C.handoff.autoSeconds||0)>0&&!sharable&&!rec){var left=C.handoff.autoSeconds,cd=$('#wcd');cd.textContent='هنحوّلك على واتساب خلال '+left+' ثواني';window.AVIO_HANDOFF={url:waUrl(nums[0]),msg:hmsg};
+ var tm=null;if(nums.length&&(C.handoff.autoSeconds||0)>0){var left=C.handoff.autoSeconds,cd=$('#wcd');cd.textContent='هنحوّلك على واتساب خلال '+left+' ثواني';window.AVIO_HANDOFF={url:waUrl(nums[0]),msg:hmsg};
   tm=setInterval(function(){left--;if(left<=0){clearInterval(tm);if(!C.handoff.noRedirect)location.href=waUrl(nums[0])}else cd.textContent='هنحوّلك على واتساب خلال '+left+' ثواني'},1000);
   $('#wa1').addEventListener('click',function(){clearInterval(tm)});$$('.done .btn.o').forEach(function(x){x.addEventListener('click',function(){clearInterval(tm)})})}}
 ov.addEventListener('click',function(e){if(e.target===ov)closeForm()});

@@ -95,13 +95,17 @@ payReceipt=function(o){o=o||{};if(!(Number(o.Event_Value)>0)&&o.Client_ID){call(
     x.font='bold 40px Arial'; x.fillText('AVIO — إيصال سداد', W-60, 110);
     x.font='22px Arial'; x.fillStyle='#666'; x.fillText('Payment receipt', W-60, 150);
     var y=250;
+    var hasEv = Number(o.Event_Value) > 0;
     var rows=[['العميل', o.Client_Name||''],
-              ['المناسبة', (o.Event_Name||'')+(o.Event_Date?' · '+dd(o.Event_Date):'')],
-              ['الإجمالي', money(n.total)],
-              ['المدفوع', money(n.paid)],
-              ['المتبقي', money(n.rem)],
-              ['طريقة الدفع', o.Payment_Method||''],
-              ['رقم الإيصال', o.Payment_ID||'']];
+              ['رقم العميل', o.Client_Phone||'']];
+    if(hasEv){ rows.push(['المناسبة', (o.Event_Name||'')+(o.Event_Date?' · '+dd(o.Event_Date):'')]);
+               rows.push(['الإجمالي', money(n.total)]); }
+    rows.push([hasEv?'المدفوع':'المبلغ المدفوع', money(n.paid)]);
+    if(hasEv){ rows.push(['المتبقي', money(n.rem)]); }
+    else { rows.push(['المناسبة','لسه متسجلتش في السيستم']); }
+    rows.push(['تاريخ الدفع', dd(o.Date||new Date())]);
+    rows.push(['طريقة الدفع', o.Payment_Method||'']);
+    rows.push(['رقم الإيصال', o.Payment_ID||'']);
     rows.forEach(function(r){
       x.textAlign='right'; x.fillStyle='#666'; x.font='24px Arial'; x.fillText(r[0], W-60, y);
       x.textAlign='left'; x.fillStyle='#111'; x.font='bold 28px Arial'; x.fillText(String(r[1]), 60, y);
@@ -139,18 +143,44 @@ payReceipt=function(o){o=o||{};if(!(Number(o.Event_Value)>0)&&o.Client_ID){call(
       payReceiptWA(o);
     }).catch(function(e){ window.__shareLog={done:'build-error:'+(e&&e.message||e)}; });
   };
+  payReceiptTxt = function(o){
+    var n = payReceiptNums(o);
+    var hasEv = Number(o.Event_Value) > 0;
+    var s = 'AVIO — إيصال سداد\n' + 'العميل: ' + (o.Client_Name || '') + '\n';
+    if(hasEv){
+      s += 'المناسبة: ' + (o.Event_Name || '') + (o.Event_Date ? ' — ' + dd(o.Event_Date) : '') + '\n'
+         + 'الإجمالي: ' + money(n.total) + '\n' + 'المدفوع: ' + money(n.paid) + '\n' + 'المتبقي: ' + money(n.rem) + '\n';
+    } else {
+      s += 'المبلغ المدفوع: ' + money(n.paid) + '\n' + 'تاريخ الدفع: ' + dd(o.Date || new Date()) + '\n';
+    }
+    return s + 'رقم الإيصال: ' + (o.Payment_ID || '') + '\n' + 'شكراً لتعاملكم معنا.';
+  };
   var _prev = payReceipt;
   payReceipt = function(o){
     o = o || {};
     _prev(o);
-    try{
+    var tries = 0;
+    var iv = setInterval(function(){
+      tries++;
       var wa = document.getElementById('rc_wa');
-      if(!wa || document.getElementById('rc_sh')) return;
-      var b = document.createElement('button');
-      b.className='btn'; b.id='rc_sh'; b.textContent = B_T('مشاركة الإيصال','Share receipt');
-      wa.parentNode.insertBefore(b, wa);
-      b.onclick = function(){ payReceiptShare(o); };
-    }catch(e){}
+      if(!wa){ if(tries > 60) clearInterval(iv); return; }
+      clearInterval(iv);
+      try{
+        if(!document.getElementById('rc_sh')){
+          var b = document.createElement('button');
+          b.className='btn'; b.id='rc_sh'; b.textContent = B_T('مشاركة الإيصال','Share receipt');
+          wa.parentNode.insertBefore(b, wa);
+          b.onclick = function(){ payReceiptShare(o); };
+        }
+        if(!(Number(o.Event_Value) > 0)){
+          var kp = document.querySelector('.kp');
+          if(kp){
+            var n = payReceiptNums(o);
+            kp.innerHTML = '<div class="k"><span>' + B_T('المبلغ المدفوع','Amount paid') + '</span><b>' + money(n.paid) + '</b></div>'
+              + '<div class="sub" id="rc_noev" style="margin-top:6px">' + B_T('المناسبة لسه متسجلتش في السيستم','The event is not recorded in the system yet') + '</div>';
+          }
+        }
+      }catch(e){}
+    }, 250);
   };
 })();
-

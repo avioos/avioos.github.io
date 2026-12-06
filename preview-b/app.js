@@ -314,7 +314,7 @@ function done(r){var ref=r.ref||S.ref,pay=S.intent==='pay';try{sessionStorage.re
   (rec&&!sharable?'<button class="btn o" id="wasave" style="margin-top:10px;width:100%">احفظي الإيصال عشان تبعته مع الرسالة</button>':'')+
   '<div class="stt" id="wcd" style="margin-top:10px;text-align:center"></div>'}
  box.innerHTML='<div class="done"><div class="ck">✓</div><h2 style="font-size:26px">'+(pay?'استلمنا بيانات التحويل':'وصلنا طلبك')+'</h2><div class="stt">رقم الطلب</div><div class="refb">'+esc(ref)+'</div><pre>'+esc(m)+'</pre>'+(pay?'<div class="alert on" style="background:#fff3cd;color:#664d03">حالة الدفع: في انتظار المراجعة. الحجز لسه مش مؤكد.</div>':'')+h+'<button class="btn o" id="cl" style="margin-top:12px;width:100%">إغلاق</button></div>';$('#cl').onclick=function(){clearInterval(tm);closeForm()};S.receipt=null;D.consent=false;
- var tm=null;if(nums.length&&(C.handoff.autoSeconds||0)>0){var left=C.handoff.autoSeconds,cd=$('#wcd');cd.textContent='هنحوّلك على واتساب خلال '+left+' ثواني';window.AVIO_HANDOFF={url:waUrl(nums[0]),msg:hmsg};
+ var tm=null;if(nums.length&&(C.handoff.autoSeconds||0)>0&&!sharable){var left=C.handoff.autoSeconds,cd=$('#wcd');cd.textContent='هنحوّلك على واتساب خلال '+left+' ثواني';window.AVIO_HANDOFF={url:waUrl(nums[0]),msg:hmsg};
   tm=setInterval(function(){left--;if(left<=0){clearInterval(tm);if(!C.handoff.noRedirect)location.href=waUrl(nums[0])}else cd.textContent='هنحوّلك على واتساب خلال '+left+' ثواني'},1000);
   var ws=$('#washare');if(ws)ws.addEventListener('click',function(){clearInterval(tm);try{navigator.share({files:[rfile],text:hmsg}).catch(function(){})}catch(e){}});
   var wsv=$('#wasave');if(wsv)wsv.addEventListener('click',function(){saveRec(rec)});

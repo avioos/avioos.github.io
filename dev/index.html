@@ -385,6 +385,14 @@ var CAL=null;
 function vCal(){if(!CAL)CAL={y:0,m:0};$('main').innerHTML='<div class="sk" style="width:55%"></div><div class="sk" style="width:85%"></div><div class="sk" style="width:70%"></div>';var own=B.user.Role=='Owner'||B.user.Role=='Admin';
 call('listEvents',{},function(evs){call('listTasks',{open:true},function(tks){var done=function(pos){CAL.evs=evs;CAL.tks=tks;CAL.pos=pos||[];drawCal()};
 if(own)call('listPOs',{},done);else done([])})})}
+function openDay(key){var items=(window.CALM_&&window.CALM_[key])||[];var h='<h2>'+key+'</h2>';
+if(items.length){items.forEach(function(x){var k=x.k;var go=k=='ev'?'eventView('+String.fromCharCode(39)+x.id+String.fromCharCode(39)+')':(k=='tk'?'nav('+String.fromCharCode(39)+'tasks'+String.fromCharCode(39)+')':(k=='po'?'nav('+String.fromCharCode(39)+'sup'+String.fromCharCode(39)+')':'nav('+String.fromCharCode(39)+'fin'+String.fromCharCode(39)+')'));h+='<div class="card" style="margin:6px 0;border-inline-start:4px solid '+x.c+';cursor:pointer" onclick="closeM();'+go+'"><b>'+esc(x.t)+'</b><div class="sub">'+(k=='ev'?B_T('مناسبة','Event'):k=='tk'?B_T('مهمة','Task'):k=='po'?B_T('مورد','Supplier'):B_T('دفعة','Payment'))+'</div></div>'})}
+else h+='<div class="sub">'+B_T('لا يوجد شيء في هذا اليوم','Nothing on this day')+'</div>';
+h+='<div id="dayPay"></div><div style="margin-top:12px"><button class="btn s" onclick="closeM()">'+t('close')+'</button></div>';openM(h,1);
+call('listPendingPayments',{},function(L){var box=document.getElementById('dayPay');if(!box)return;var all=(L||[]);var list=all.filter(function(y){var q=String(y.Payment_Date||y.Date||y.Created_At||'').substring(0,10);return q==key});var html='';
+if(list.length){html='<h2 style="color:#982020;margin-top:14px">⚠ '+B_T('دفعات بانتظار تأكيدك','Payments awaiting your confirmation')+'</h2>'+list.map(function(y){return '<div class="card" style="margin:6px 0;border:2px solid #982020;cursor:pointer" onclick="closeM();pendM()"><b style="color:#982020">⚠ '+money(y.Amount)+' EGP</b> · '+esc(y.Client_Name||'')+' · '+esc(y.Event_Name||'')+'<div class="sub">'+B_T('محتاجة تأكيدك','Needs your confirmation')+'</div></div>'}).join('')}
+else if(all.length){html='<div class="card" style="margin-top:14px;border:2px solid #982020;cursor:pointer" onclick="closeM();pendM()"><b style="color:#982020">⚠ '+all.length+' '+B_T('دفعة بانتظار تأكيدك','payment(s) awaiting your confirmation')+'</b><div class="sub">'+B_T('اضغط للمراجعة','Tap to review')+'</div></div>'}
+box.innerHTML=html})}
 function drawCal(){if(!document.getElementById('main'))return;var now=new Date();if(!CAL.y){CAL.y=now.getFullYear();CAL.m=now.getMonth()}
 var y=CAL.y,m=CAL.m,first=new Date(y,m,1),startDay=(first.getDay()+1)%7,days=new Date(y,m+1,0).getDate();
 var wdn=document.body.className=='en'?['Sat','Sun','Mon','Tue','Wed','Thu','Fri']:['السبت','الحد','الاتنين','التلات','الأربع','الخميس','الجمعة'];
@@ -394,12 +402,12 @@ CAL.evs.forEach(function(e){put(e.Event_Date,{c:'#982020',col:'#fff',t:e.Event_N
 CAL.tks.forEach(function(x){put(x.Due_Date,{c:'#6B6558',col:'#fff',t:x.Title,k:'tk'})});
 (CAL.pos||[]).forEach(function(o){put(o.Delivery_Date,{c:'#2E5E2E',col:'#fff',t:(o.Supplier_Name||'')+' '+(o.Description||''),k:'po'});put(o.Next_Payment_Date,{c:'#B8860B',col:'#fff',t:(o.Supplier_Name||'')+' '+money(o.Total_Cost-o.Deposit>0?(o.Paid? o.Total_Cost-o.Paid:o.Total_Cost-o.Deposit):''),k:'pay'})});
 var today=new Date();var tk=today.getFullYear()+'-'+('0'+(today.getMonth()+1)).slice(-2)+'-'+('0'+today.getDate()).slice(-2);
-var h='<div class="top"><h1>'+t('cal')+' - '+mn[m]+' '+y+'</h1><div><button class="btn s" onclick="calMv(-1)">&#8250;</button> <button class="btn s" onclick="calMv(1)">&#8249;</button></div></div>';
+window.CALM_=map;var h='<div class="top"><h1>'+t('cal')+' - '+mn[m]+' '+y+'</h1><div><button class="btn s" onclick="calMv(-1)">&#8250;</button> <button class="btn s" onclick="calMv(1)">&#8249;</button></div></div>';
 h+='<div class="sub" style="margin-bottom:8px"><span style="color:#982020">&#9679;</span> '+t('evL')+' &nbsp;<span style="color:#6B6558">&#9679;</span> '+t('tkL')+' &nbsp;<span style="color:#2E5E2E">&#9679;</span> '+t('poL')+' &nbsp;<span style="color:#B8860B">&#9679;</span> '+t('payL')+'</div>';
 h+='<div class="calg" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">'+wdn.map(function(w){return '<div class="sub" style="text-align:center">'+w+'</div>'}).join('');
 for(var i=0;i<startDay;i++)h+='<div></div>';
 for(var d=1;d<=days;d++){var key=y+'-'+('0'+(m+1)).slice(-2)+'-'+('0'+d).slice(-2);
-h+='<div class="card" style="min-height:72px;padding:4px 6px;margin:0'+(key==tk?';border:2px solid #982020':'')+'"><div class="sub" style="text-align:left">'+d+'</div>';
+h+='<div class="card" style="min-height:72px;padding:4px 6px;margin:0;cursor:pointer'+(key==tk?';border:2px solid #982020':'')+'" onclick="openDay('+String.fromCharCode(39)+key+String.fromCharCode(39)+')"><div class="sub" style="text-align:left">'+d+'</div>';
 (map[key]||[]).slice(0,4).forEach(function(x){h+='<div class="cev" style="background:'+x.c+';color:'+x.col+';border-radius:4px;font-size:11px;padding:1px 4px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'+(x.k=='ev'?';cursor:pointer" onclick="eventView(\''+x.id+'\')':'')+'">'+esc(x.t)+'</div>'});
 if((map[key]||[]).length>4)h+='<div class="sub">+'+((map[key]).length-4)+'</div>';
 h+='</div>'}

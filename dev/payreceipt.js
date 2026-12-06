@@ -187,3 +187,136 @@ payReceipt=function(o){o=o||{};if(!(Number(o.Event_Value)>0)&&o.Client_ID){call(
   };
 })();
 
+
+/* ===== DEV: full client file for a booking, with the transfer receipt ===== */
+(function () {
+  if (window.__avioClientFile) return;
+  window.__avioClientFile = 1;
+  function E(s) { return (typeof esc === 'function') ? esc(s) : String(s == null ? '' : s); }
+  function M(v) { return (typeof money === 'function') ? money(v) : String(v == null ? '' : v); }
+  function BT(a, b) { return (typeof B_T === 'function') ? B_T(a, b) : a; }
+  function D(d) { try { return (typeof dd === 'function') ? dd(d) : String(d || ''); } catch (e) { return String(d || ''); } }
+  function CL() { try { return (typeof t === 'function') ? t('close') : 'إغلاق'; } catch (e) { return 'إغلاق'; } }
+  function LN(n) { return String(n || '').split('\n').map(function (x) { return String(x).trim(); }).filter(Boolean); }
+  function F(ls, p) { for (var i = 0; i < ls.length; i++) { if (ls[i].indexOf(p) === 0) return ls[i].substring(p.length).trim(); } return ''; }
+  function IT(n) { var m = String(n || '').match(/\[AVIO-ITEMS\]([^\s]+)/); if (!m) return []; try { var a = JSON.parse(decodeURIComponent(m[1])); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function ROW(k, v) { return v ? '<div style="display:flex;gap:10px;padding:5px 0;border-bottom:1px dashed #EFE9DC"><div class="sub" style="min-width:130px">' + E(k) + '</div><div style="flex:1">' + v + '</div></div>' : ''; }
+  function CARD(title, body, extra) { return '<div class="card" style="margin:8px 0">' + (title ? '<h2 style="margin:0 0 6px">' + E(title) + '</h2>' : '') + body + (extra || '') + '</div>'; }
+
+  function receiptInto(ent, id) {
+    call('getReceipt', { Entity: ent, Id: id }, function (r) {
+      var box = document.getElementById('cf_rcpt');
+      if (!box || !r) return;
+      if (String(r.mime || '').indexOf('pdf') >= 0) {
+        box.innerHTML = '<a class="btn" target="_blank" rel="noopener" href="' + E(r.url) + '">' + BT('افتح صورة التحويل (PDF)', 'Open the transfer receipt (PDF)') + '</a>';
+        return;
+      }
+      box.innerHTML = '<img id="cf_rcimg" style="max-width:100%;max-height:320px;border-radius:8px;border:1px solid #E6DFD0;cursor:zoom-in;display:block" src="data:' + r.mime + ';base64,' + r.data + '">'
+        + '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn s" id="cf_rcbig">' + BT('تكبير الصورة', 'Open full size') + '</button>'
+        + '<a class="btn s" target="_blank" rel="noopener" href="' + E(r.url) + '">' + BT('فتح في Drive', 'Open in Drive') + '</a></div>';
+      var img = document.getElementById('cf_rcimg');
+      var big = function () { if (img) openM('<h2>' + BT('صورة التحويل', 'Transfer receipt') + '</h2><img style="max-width:100%" src="' + img.src + '"><div style="margin-top:12px"><button class="btn s" onclick="closeM()">' + CL() + '</button></div>', 1); };
+      if (img) img.onclick = big;
+      var b = document.getElementById('cf_rcbig');
+      if (b) b.onclick = big;
+    }, null);
+  }
+
+  function pickPay(e, ev) {
+    var pays = ((ev && ev.payments) || []).slice();
+    var withR = null, first = null;
+    pays.forEach(function (y) { if (!first) first = y; if (!withR && String(y.Receipt_File_ID || '')) withR = y; });
+    return withR || first || null;
+  }
+
+  function base(e, ev, lead) {
+    var pay = pickPay(e, ev);
+    var rcEnt = '', rcId = '';
+    if (pay && String(pay.Receipt_File_ID || '')) { rcEnt = 'PAYMENT'; rcId = pay.Payment_ID; }
+    else if (lead && String(lead.Deposit_Receipt_File_ID || '')) { rcEnt = 'LEAD'; rcId = lead.Lead_ID; }
+    var notes = LN(lead && lead.Notes);
+    var transfer = '';
+    notes.forEach(function (x) { if (x.indexOf('تحويل فودافون كاش:') === 0) transfer = x.substring('تحويل فودافون كاش:'.length).trim(); });
+
+    var h = '<h2 style="margin:0 0 4px">' + BT('ملف العميل والحجز', 'Client and booking file') + '</h2>'
+      + '<div class="sub" style="margin-bottom:8px">' + E(e.Event_Name || '') + ' · ' + E(e.Event_ID || '') + '</div>';
+
+    h += CARD(BT('العميل', 'Client'),
+      '<div id="cf_client"><b>' + E(e.Client_Name || '') + '</b>' + (lead && lead.Intake_Ref ? ' <span class="sub">· ' + E(lead.Intake_Ref) + '</span>' : '') + '</div>');
+
+    h += CARD(BT('تأكيد الحجز', 'Booking confirmation'),
+      ROW(BT('التاريخ والوقت', 'Date and time'), D(e.Event_Date) + (e.Start_Time ? ' · ' + E(e.Start_Time) : '') + (e.End_Time ? ' - ' + E(e.End_Time) : ''))
+      + ROW(BT('المكان', 'Venue'), E(e.Location || '') + (e.Area ? ' · ' + E(e.Area) : ''))
+      + ROW(BT('عدد الضيوف', 'Guests'), E(e.Guest_Count || ''))
+      + ROW(BT('الحالة', 'Status'), E(String(e.Status || '').substring(3)))
+      + ROW(BT('الإجمالي', 'Total'), M(e.Event_Value))
+      + ROW(BT('المدفوع', 'Paid'), M(e.Collected))
+      + ROW(BT('المتبقي', 'Remaining'), M(e.Client_Balance)));
+
+    h += '<div id="cf_intake">' + CARD(BT('اللي العميل كتبه في صفحة الحجز', 'What the client typed on the booking page'), '<div class="sub">' + BT('بجيب بيانات العميل…', 'Loading the client details…') + '</div>') + '</div>';
+
+    h += CARD(BT('الدفعة وصورة التحويل', 'Payment and transfer receipt'),
+      ROW(BT('المبلغ المحوّل', 'Amount transferred'), pay ? M(pay.Amount) : '')
+      + ROW(BT('بيانات التحويل', 'Transfer details'), '<span id="cf_ref">' + E(transfer || (pay && pay.Payment_Ref) || '') + '</span>')
+      + ROW(BT('طريقة الدفع', 'Method'), E((pay && pay.Payment_Method) || ''))
+      + ROW(BT('التاريخ', 'Date'), pay ? D(pay.Date) : '')
+      + ROW(BT('الحالة', 'Status'), pay ? E(pay.Status) : '')
+      + '<div id="cf_rcpt" style="margin-top:10px">' + (rcId ? '<div class="sub">' + BT('بجيب صورة التحويل…', 'Loading the transfer receipt…') + '</div>' : '<div class="sub">' + BT('مفيش صورة تحويل متسجلة على الحجز ده', 'No transfer receipt is stored on this booking') + '</div>') + '</div>');
+
+    h += '<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">'
+      + '<button class="btn s" id="cf_ops">' + BT('المهام والمستندات والعمليات', 'Tasks, documents and operations') + '</button>'
+      + '<button class="btn s" onclick="closeM()">' + CL() + '</button></div>';
+
+    openM(h, 1);
+    if (rcId) receiptInto(rcEnt, rcId);
+    return pay;
+  }
+
+  function intake(e, c) {
+    var box = document.getElementById('cf_intake');
+    if (!box) return;
+    var cl = (c && c.client) || {};
+    var leads = (c && c.leads) || [];
+    var lead = {};
+    for (var i = 0; i < leads.length; i++) { if (leads[i].Lead_ID === e.Lead_ID) lead = leads[i]; }
+    if (!lead.Lead_ID && leads.length) lead = leads[0];
+    var notes = LN(lead.Notes);
+    var items = IT(lead.Notes);
+    var itemsHtml = '';
+    if (items.length) {
+      itemsHtml = '<table style="width:100%;border-collapse:collapse;margin-top:4px"><tr><th style="text-align:start">' + BT('البند', 'Item') + '</th><th style="text-align:end">' + BT('السعر', 'Price') + '</th></tr>'
+        + items.map(function (x) { return '<tr><td>' + E(x.n || '') + '</td><td style="text-align:end">' + M(x.p || 0) + '</td></tr>'; }).join('') + '</table>';
+    }
+    var body = ROW(BT('الاسم', 'Name'), E(cl.Full_Name || ''))
+      + ROW(BT('الموبايل', 'Phone'), E(cl.Phone || '') + (cl.WhatsApp && cl.WhatsApp !== cl.Phone ? ' · واتساب ' + E(cl.WhatsApp) : ''))
+      + ROW(BT('المصدر', 'Source'), E(cl.Lead_Source || ''))
+      + ROW(BT('الباقة', 'Package'), E(F(notes, 'الباقة:')))
+      + ROW(BT('الإضافات', 'Add-ons'), E(F(notes, 'إضافات:')))
+      + (itemsHtml ? '<div style="padding:4px 0">' + itemsHtml + '</div>' : '')
+      + ROW(BT('الإجمالي المعروض', 'Page total'), E(F(notes, 'الإجمالي المعروض بالصفحة:')))
+      + ROW(BT('نوع المكان', 'Venue type'), E(F(notes, 'نوع المكان:')))
+      + ROW(BT('الوقت المفضل', 'Preferred time'), E(F(notes, 'الوقت المفضل:')))
+      + ROW(BT('العنوان', 'Address'), E(F(notes, 'العنوان:')))
+      + ROW(BT('رغبة العميل', 'Client intent'), E(F(notes, 'رغبة العميل:')))
+      + ROW(BT('ملاحظات العميل', 'Client notes'), E(F(notes, 'ملاحظات:')))
+      + ROW(BT('الصفحة', 'Page'), E(F(notes, 'من:')));
+    box.innerHTML = CARD(BT('اللي العميل كتبه في صفحة الحجز', 'What the client typed on the booking page'), body || '<div class="sub">' + BT('مفيش بيانات من صفحة الحجز على العميل ده', 'No booking-page data is stored for this client') + '</div>');
+    var tref = F(notes, 'تحويل فودافون كاش:');
+    if (tref) { var rf = document.getElementById('cf_ref'); if (rf) rf.textContent = tref; }
+    var cb = document.getElementById('cf_client');
+    if (cb && cl.Full_Name) cb.innerHTML = '<b>' + E(cl.Full_Name) + '</b>' + (cl.Phone ? ' · ' + E(cl.Phone) : '') + (cl.Area ? ' · ' + E(cl.Area) : '') + (lead.Intake_Ref ? ' <span class="sub">· ' + E(lead.Intake_Ref) + '</span>' : '');
+  }
+
+  var _ev = window.eventView;
+  window.payClientFile = function (id) {
+    openM('<h2>' + BT('ملف العميل والحجز', 'Client and booking file') + '</h2><div class="sub">' + BT('بجيب البيانات…', 'Loading…') + '</div>', 1);
+    call('getEvent', { Event_ID: id }, function (d) {
+      var e = (d && d.event) || {};
+      base(e, d, null);
+      var ops = document.getElementById('cf_ops');
+      if (ops && typeof _ev === 'function') ops.onclick = function () { _ev(id); };
+      call('getClient', { Client_ID: e.Client_ID }, function (c) { intake(e, c); }, null);
+    }, null);
+  };
+  if (typeof _ev === 'function') window.eventView = function (id) { window.payClientFile(id); };
+})();

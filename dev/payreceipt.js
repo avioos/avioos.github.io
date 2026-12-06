@@ -133,6 +133,9 @@ payReceipt=function(o){o=o||{};if(!(Number(o.Event_Value)>0)&&o.Client_ID){call(
         }).catch(function(e){ window.__shareLog.done='share-error:'+(e&&e.message||e); });
       }
       window.__shareLog.done='no-file-share-fallback-wa';
+      try{ var a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name;
+           document.body.appendChild(a); a.click();
+           setTimeout(function(){ try{ URL.revokeObjectURL(a.href); a.remove(); }catch(e){} }, 4000); }catch(e){}
       payReceiptWA(o);
     }).catch(function(e){ window.__shareLog={done:'build-error:'+(e&&e.message||e)}; });
   };
@@ -150,3 +153,4 @@ payReceipt=function(o){o=o||{};if(!(Number(o.Event_Value)>0)&&o.Client_ID){call(
     }catch(e){}
   };
 })();
+

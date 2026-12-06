@@ -158,6 +158,7 @@ payReceipt=function(o){o=o||{};if(!(Number(o.Event_Value)>0)&&o.Client_ID){call(
   var _prev = payReceipt;
   payReceipt = function(o){
     o = o || {};
+    ['rc_wa','rc_sh'].forEach(function(i){ var e=document.getElementById(i); if(e) e.remove(); });
     _prev(o);
     var tries = 0;
     var iv = setInterval(function(){
@@ -184,3 +185,4 @@ payReceipt=function(o){o=o||{};if(!(Number(o.Event_Value)>0)&&o.Client_ID){call(
     }, 250);
   };
 })();
+

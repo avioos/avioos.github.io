@@ -52,21 +52,23 @@ window.AVIO_CONTENT = {
        الصور بتظهر لما publish تبقى true (أو ?preview=1 للمعاينة بس). */
     tabs: [
  { id: 'cafe', label: 'كافيه', items: [
-   { type: 'image', name: 'cafe-1', widths: [480,960], ratio: '1086/1448', publish: true, sizes: '(min-width:760px) 33vw, 70vw',
-     alt: 'تجهيز خطوبة في كافيه: ستائر بيضاء وفوانيس ورقية وكراسي دهبي وشمعدانات' },
    { type: 'image', name: 'cafe-2', widths: [480,960], ratio: '1/1', publish: true, sizes: '(min-width:760px) 33vw, 70vw',
-     alt: 'ثلاث لقطات لنفس التجهيز الأبيض في الكافيه' }
+     alt: 'ثلاث لقطات لنفس التجهيز الأبيض في الكافيه' },
+   { type: 'image', name: 'cafe-1', widths: [480,960], ratio: '1086/1448', publish: true, sizes: '(min-width:760px) 33vw, 70vw',
+     alt: 'تجهيز خطوبة في كافيه: ستائر بيضاء وفوانيس ورقية وكراسي دهبي وشمعدانات' }
  ] },
  { id: 'home', label: 'شقة', items: [
    { type: 'image', name: 'home-1', widths: [480,719], ratio: '719/762', publish: true, sizes: '(min-width:760px) 33vw, 70vw',
      alt: 'تجهيز خطوبة في شقة: ستائر بيضاء وورد أحمر ومراية' }
  ] },
- { id: 'roof', label: 'روف', items: [] },
+ { id: 'roof', label: 'روف', items: [
+   /* الكوشة الزيتي (monogram AD) - ملفاتها محفوظة باسم outdoor-2-* على السيرفر */
+   { type: 'image', name: 'outdoor-2', widths: [480,960], ratio: '1086/1448', publish: true, sizes: '(min-width:760px) 33vw, 70vw',
+     alt: 'تجهيز خطوبة على الروف: ستائر زيتي وحروف دهبي وفوانيس ورقية تحت السما' }
+ ] },
  { id: 'outdoor', label: 'أوت دور', items: [
    { type: 'image', name: 'outdoor-1', widths: [480,600], ratio: '3/4', publish: true, sizes: '(min-width:760px) 33vw, 70vw',
-     alt: 'تجهيز خطوبة أوت دور: ستائر حمراء مخملية وحروف دهبي على عشب' },
-   { type: 'image', name: 'outdoor-2', widths: [480,960], ratio: '1086/1448', publish: true, sizes: '(min-width:760px) 33vw, 70vw',
-     alt: 'تجهيز خطوبة أوت دور: ستائر زيتي وحروف دهبي وفوانيس ورقية تحت السما' }
+     alt: 'تجهيز خطوبة أوت دور: ستائر حمراء مخملية وحروف دهبي على عشب' }
  ] },
  { id: 'hall', label: 'قاعة', items: [
    { type: 'image', name: 'hall-1', widths: [480,901], ratio: '901/1600', publish: true, sizes: '(min-width:760px) 33vw, 70vw',

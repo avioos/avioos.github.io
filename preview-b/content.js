@@ -51,25 +51,26 @@ window.AVIO_CONTENT = {
        أي تاب مفيهوش صور ظاهرة بيتخفي لوحده، ولو مفيش ولا تاب ظاهر القسم كله بيتخفي.
        الصور بتظهر لما publish تبقى true (أو ?preview=1 للمعاينة بس). */
     tabs: [
-      { id: 'cafe', label: 'كافيه', items: [
-        { type: 'image', name: 'cafe-1', ratio: '3/4', alt: 'تجهيز خطوبة في كافيه: خلفية قماش أبيض وشمعدانات دهبي وبنش أبيض', publish: false,
-          flag: 'REVIEW: banner text "COFEE" looks garbled and the finish is very glossy. Confirm with Hany this is an unedited photo.' },
-        { type: 'video', name: 'reel-cafe', ratio: '9/16', alt: 'فيديو تجهيز الكافيه', publish: false,
-          flag: 'REVIEW: starts on black and moves like an animated still of cafe-1. Confirm it is a real filmed video.' }
-      ] },
-      { id: 'home', label: 'شقة', items: [
-        { type: 'image', name: 'home-1', ratio: '6/7', alt: 'تجهيز خطوبة في بيت: شجرتين زهور بيضاء وكراسي دهبي وكتابة مضيئة', publish: false,
-          flag: 'REVIEW: category is a guess (reads as home). Confirm unedited.' },
-        { type: 'image', name: 'setup-collage', ratio: '1/1', alt: 'ثلاث لقطات لنفس التجهيز: خلفية بيضاء وكراسي دهبي وإضاءة', publish: false,
-          flag: 'REVIEW: category not given. Collage of 3 shots. Confirm unedited.' }
-      ] },
-      { id: 'roof', label: 'روف', items: [] },
-      { id: 'outdoor', label: 'أوت دور', items: [] },
-      { id: 'hall', label: 'قاعة', items: [
-        { type: 'image', name: 'cover-1', ratio: '1152/1366', alt: 'تجهيز خطوبة في قاعة: ستائر وبيت زهور أبيض وكوشة وإضاءة - من شغل AVIO', publish: true }
-      ] }
-    ],
-    /* صور محفوظة مش على الصفحة: محتاجة إذن أو نسخة نضيفة */
+ { id: 'cafe', label: 'كافيه', items: [
+   { type: 'image', name: 'cafe-1', widths: [480,960], ratio: '1086/1448', publish: true, sizes: '(min-width:760px) 33vw, 70vw',
+     alt: 'تجهيز خطوبة في كافيه: ستائر بيضاء وفوانيس ورقية وكراسي دهبي وشمعدانات' },
+   { type: 'image', name: 'cafe-2', widths: [480,960], ratio: '1/1', publish: true, sizes: '(min-width:760px) 33vw, 70vw',
+     alt: 'ثلاث لقطات لنفس التجهيز الأبيض في الكافيه' }
+ ] },
+ { id: 'home', label: 'شقة', items: [] },
+ { id: 'roof', label: 'روف', items: [] },
+ { id: 'outdoor', label: 'أوت دور', items: [
+   { type: 'image', name: 'outdoor-1', widths: [480,600], ratio: '3/4', publish: true, sizes: '(min-width:760px) 33vw, 70vw',
+     alt: 'تجهيز خطوبة أوت دور: ستائر حمراء مخملية وحروف دهبي على عشب' }
+ ] },
+ { id: 'hall', label: 'قاعة', items: [
+   { type: 'image', name: 'hall-1', widths: [480,901], ratio: '901/1600', publish: true, sizes: '(min-width:760px) 33vw, 70vw',
+     alt: 'تجهيز خطوبة في قاعة: خلفية مخمل حمراء وحروف دهبي وورد أبيض' },
+   { type: 'image', name: 'cover-1', widths: [960], ratio: '1152/1366', publish: true, sizes: '(min-width:760px) 33vw, 70vw',
+     alt: 'تجهيز خطوبة في قاعة ببيت زهور أبيض وكوشة وستائر' }
+ ] }
+ ],
+ /* صور محفوظة مش على الصفحة: محتاجة إذن أو نسخة نضيفة */
     hold: [
       { type: 'video', name: 'reel-promo', ratio: '9/16', alt: 'فيديو تجهيز خطوبة بشجر زهور أبيض', publish: false,
         flag: 'HOLD: burned-in promo text. Use only if Hany sends a clean cut.' },

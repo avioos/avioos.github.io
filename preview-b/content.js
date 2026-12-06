@@ -58,6 +58,8 @@ window.AVIO_CONTENT = {
      alt: 'تجهيز خطوبة في كافيه: ستائر بيضاء وفوانيس ورقية وكراسي دهبي وشمعدانات' }
  ] },
  { id: 'home', label: 'شقة', items: [
+   { type: 'image', name: 'home-2', widths: [480,960], ratio: '1152/1366', publish: true, sizes: '(min-width:760px) 33vw, 70vw',
+     alt: 'تجهيز خطوبة في شقة: ستائر بيضاء وأشجار ورد وكراسي دهبي وأرضية رخام ونيون بالاسم' },
    { type: 'image', name: 'home-1', widths: [480,719], ratio: '719/762', publish: true, sizes: '(min-width:760px) 33vw, 70vw',
      alt: 'تجهيز خطوبة في شقة: ستائر بيضاء وورد أحمر ومراية' }
  ] },

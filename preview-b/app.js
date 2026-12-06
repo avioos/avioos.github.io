@@ -252,10 +252,9 @@ function submit(){if(S.busy)return;if(/PASTE_|^$/.test(C.backend.key)){showAlert
  b.textContent='جاري رفع الإيصال...';
  var st1=setTimeout(function(){if(S.busy)b.textContent='جاري التأكيد...'},1200);
  var st2=setTimeout(function(){if(S.busy)b.textContent='لسه بنأكد الحجز... استنى ثانية'},7000);
- fetch(C.backend.endpoint,{method:'POST',body:body,signal:ctl?ctl.signal:undefined}).then(function(res){
-   return res.text().then(function(t){return {s:res.status,t:t}})}).then(function(res){
-  clearTimeout(to);clearTimeout(st1);clearTimeout(st2);var r=null;try{r=JSON.parse(res.t)}catch(e){}
-  window.AVIO_LAST.status=res.s;window.AVIO_LAST.head=(res.t||'').slice(0,80);
+ bookingFetch(body,0).then(function(res){
+  clearTimeout(to);clearTimeout(st1);clearTimeout(st2);var r=res.j;
+  window.AVIO_LAST.status=res.s;window.AVIO_LAST.head=(res.raw||'').slice(0,80);
   if(!r){S.busy=false;b.disabled=false;b.textContent='إعادة المحاولة';showAlert('الاتصال ضعيف ومش متأكدين إن الطلب وصل. اضغطي "إعادة المحاولة". مش هيتسجل مرتين.');return}
   S.busy=false;window.AVIO_LAST.ms=Math.round(performance.now()-T0);
   if(r.ok&&r.booking===true){var rec=deferReceipt()?S.receipt:null;done(r);if(rec)sendReceipt(S.ref,rec)}else if(r.ok){b.disabled=false;b.textContent='إرسال الطلب';showAlert('النظام لسه بيتجهز لاستقبال الحجز. فريق AVIO هيفعّله قريب.')}else{b.disabled=false;b.textContent='إرسال الطلب';showAlert(r.error||'تعذّر إرسال الطلب. جرّبي تاني.')}
@@ -267,6 +266,22 @@ function submit(){if(S.busy)return;if(/PASTE_|^$/.test(C.backend.key)){showAlert
 /* One switch for the two-call flow. false = the booking call carries the receipt inline
    (the shape the DEV deployment accepts today). true = booking defers, receipt goes in
    its own background call. Flip C.backend.deferReceipt when the backend confirms it. */
+/* Booking POST. If the backend answers {ok:false, busy:true, retry_after:N} the script
+   was locked, not the request wrong: wait N seconds and try again, up to 3 tries total.
+   Anything else is a real answer and goes straight back to the caller. */
+function bookingFetch(body,tries){
+ tries=tries||0;
+ return fetch(C.backend.endpoint,{method:'POST',body:body}).then(function(res){
+  return res.text().then(function(t){return {s:res.status,t:t}})}).then(function(res){
+  var j=null;try{j=JSON.parse(res.t)}catch(e){}
+  if(j&&j.busy===true&&tries<2){
+   var wait=(typeof j.retry_after==='number'?j.retry_after:2)*1000;
+   window.AVIO_LAST.retries=(tries+1);
+   return new Promise(function(ok){setTimeout(ok,wait)}).then(function(){return bookingFetch(body,tries+1)});
+  }
+  return {s:res.s,j:j,raw:res.t,tries:tries};
+ });
+}
 function deferReceipt(){return !!(C.backend&&C.backend.deferReceipt)}
 function receiptOk(j){if(!j)return false;if(j.ok===false)return false;return true}
 function sendReceipt(ref,rec){

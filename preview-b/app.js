@@ -22,7 +22,7 @@ function mediaEl(m){if(!visible(m))return null;var e,B='assets/'+(m.type==='vide
  if(m.type==='video'){e=document.createElement('video');if(m.name){if(m.webm!==false&&m.name==='reel-promo'){var w=document.createElement('source');w.src=B+m.name+'.webm';w.type='video/webm';e.appendChild(w)}var s2=document.createElement('source');s2.src=B+m.name+'.mp4';s2.type='video/mp4';e.appendChild(s2);e.poster=B+m.name+'-poster.jpg'}else e.src=m.src;e.muted=true;e.loop=true;e.playsInline=true;e.preload='none';e.setAttribute('aria-label',m.alt||'');return e}
  e=document.createElement('picture');var wid=(m.widths&&m.widths.length)?m.widths:[960];
  if(m.name){var so=document.createElement('source');so.type='image/webp';so.srcset=wid.map(function(w){return B+m.name+'-'+w+'.webp '+w+'w'}).join(', ');so.sizes=m.sizes||'(min-width:760px) 33vw, 50vw';e.appendChild(so)}
- var im=document.createElement('img');im.src=m.name?B+m.name+'-'+wid[wid.length-1]+'.webp':m.src;im.alt=m.alt||'';im.decoding='async';if(m.priority){im.loading='eager';im.setAttribute('fetchpriority','high')}else{im.loading='lazy'}e.appendChild(im);return e}
+ var im=document.createElement('img');im.src=m.name?B+m.name+'-'+wid[wid.length-1]+'.jpg':m.src;im.alt=m.alt||'';im.decoding='async';if(m.priority){im.loading='eager';im.setAttribute('fetchpriority','high')}else{im.loading='lazy'}e.appendChild(im);return e}
 function slot(txt){return '<div class="slot"><b>'+esc(txt)+'</b>سيتم إضافة صورة حقيقية من شغل AVIO</div>'}
 function render(){
  document.title=C.seo.title;var md=$('meta[name=description]');if(md)md.content=C.seo.desc;

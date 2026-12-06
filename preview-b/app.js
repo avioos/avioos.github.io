@@ -242,7 +242,7 @@ function pickReceipt(f){clearBad();if(!f)return;var okT=['image/jpeg','image/png
 function payload(){var p=pkgById(S.pkg),wa=D.same?normPhone(D.phone):normPhone(D.whatsapp);
  var o={m:'intake',k:C.backend.key,kind:'booking',ref:S.ref,hp:'',name:D.name.trim(),phone:normPhone(D.phone),whatsapp:wa,email:D.email.trim(),occasion:'خطوبة',date:D.date,time:D.time,venue_type:D.venue,location:D.loc.trim(),address:D.addr.trim(),guests:Number(digits(D.guests)),notes:D.notes.trim(),
   package:{id:p.id,name:p.name,price:priceOf(p)},addons:C.addons.filter(function(a){return S.addons[a.id]}).map(function(a){return {id:a.id,name:a.name,price:priceOf(a)}}),total:total(),intent:S.intent,consent:true,page:C.backend.pageName};
- if(S.intent==='pay'){o.payment={amount:Number(digits(D.amount)),number:D.vcsel,tx:D.tx.trim(),date:D.pdate};o.defer_receipt=true}
+ if(S.intent==='pay'){o.payment={amount:Number(digits(D.amount)),number:D.vcsel,tx:D.tx.trim(),date:D.pdate};if(deferReceipt()){o.defer_receipt=true}else{o.receipt={b64:S.receipt.b64,mime:S.receipt.mime}}}
  return o}
 function showAlert(m){var a=$('#alert');if(a){a.textContent=m;a.classList.add('on');a.scrollIntoView({block:'center'})}}
 function submit(){if(S.busy)return;if(/PASTE_|^$/.test(C.backend.key)){showAlert('الصفحة لسه مش متوصلة بالنظام. فريق AVIO هيفعّلها قريب.');return}
@@ -258,12 +258,16 @@ function submit(){if(S.busy)return;if(/PASTE_|^$/.test(C.backend.key)){showAlert
   window.AVIO_LAST.status=res.s;window.AVIO_LAST.head=(res.t||'').slice(0,80);
   if(!r){S.busy=false;b.disabled=false;b.textContent='إعادة المحاولة';showAlert('الاتصال ضعيف ومش متأكدين إن الطلب وصل. اضغطي "إعادة المحاولة". مش هيتسجل مرتين.');return}
   S.busy=false;window.AVIO_LAST.ms=Math.round(performance.now()-T0);
-  if(r.ok&&r.booking===true){var rec=S.receipt;done(r);if(rec)sendReceipt(S.ref,rec)}else if(r.ok){b.disabled=false;b.textContent='إرسال الطلب';showAlert('النظام لسه بيتجهز لاستقبال الحجز. فريق AVIO هيفعّله قريب.')}else{b.disabled=false;b.textContent='إرسال الطلب';showAlert(r.error||'تعذّر إرسال الطلب. جرّبي تاني.')}
+  if(r.ok&&r.booking===true){var rec=deferReceipt()?S.receipt:null;done(r);if(rec)sendReceipt(S.ref,rec)}else if(r.ok){b.disabled=false;b.textContent='إرسال الطلب';showAlert('النظام لسه بيتجهز لاستقبال الحجز. فريق AVIO هيفعّله قريب.')}else{b.disabled=false;b.textContent='إرسال الطلب';showAlert(r.error||'تعذّر إرسال الطلب. جرّبي تاني.')}
  }).catch(function(e){clearTimeout(to);clearTimeout(st1);clearTimeout(st2);S.busy=false;b.disabled=false;b.textContent='إعادة المحاولة';window.AVIO_LAST.err=String(e&&e.name||e);showAlert('الاتصال ضعيف ومش متأكدين إن الطلب وصل. اضغطي "إعادة المحاولة". مش هيتسجل مرتين.')})}
 /* ---------- receipt upload: its own call, after the confirmation is on screen ----------
    Never blocks the client and never shows an error: the lead is already in and the
    payment is already pending review. Safe to be late, safe to run twice.
    The backend's success field is checked in ONE place: receiptOk(). */
+/* One switch for the two-call flow. false = the booking call carries the receipt inline
+   (the shape the DEV deployment accepts today). true = booking defers, receipt goes in
+   its own background call. Flip C.backend.deferReceipt when the backend confirms it. */
+function deferReceipt(){return !!(C.backend&&C.backend.deferReceipt)}
 function receiptOk(j){if(!j)return false;if(j.ok===false)return false;return true}
 function sendReceipt(ref,rec){
  if(!ref||!rec||!rec.b64)return;

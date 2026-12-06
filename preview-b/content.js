@@ -6,7 +6,8 @@ window.AVIO_CONTENT = {
   backend: {
     endpoint: 'https://script.google.com/macros/s/AKfycbwTVdWmj8xUbFuoWkQ2otJn_SSrYxMzT9DImnI6_QloPzGoz73_B4OHzXYzezPjsyC1/exec', /* DEV */
     key: 'avl_da8d59f067164705807151dfcbb7', /* DEV key (scratch data only). Live key comes from AVIO OS > صفحات الاستقبال. Public by design, rate-limited, can be revoked there. */
-    pageName: 'Landing - Engagement'
+    pageName: 'Landing - Engagement',
+    deferReceipt: false /* true = booking defers the receipt and it uploads in its own background call. Flip when the DEV deployment accepts defer_receipt. */
   },
   whatsapp: '', /* TODO: AVIO business WhatsApp in international format, e.g. 20xxxxxxxxxx. Empty = click-to-chat button hidden. */
   vodafone: ['01042423793', '01041232303'],

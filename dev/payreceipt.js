@@ -159,12 +159,13 @@ payReceipt=function(o){o=o||{};if(!(Number(o.Event_Value)>0)&&o.Client_ID){call(
   payReceipt = function(o){
     o = o || {};
     ['rc_wa','rc_sh'].forEach(function(i){ var e=document.getElementById(i); if(e) e.remove(); });
+    if(!(Number(o.Event_Value) > 0) && o.Client_ID){ try{ openM('<h2>⏳ ' + B_T('بجهّز الإيصال…','Preparing the receipt…') + '</h2><div class="sk" style="width:70%"></div><div class="sk" style="width:90%"></div><div class="sk" style="width:60%"></div>', 1); }catch(e){} }
     _prev(o);
     var tries = 0;
     var iv = setInterval(function(){
       tries++;
       var wa = document.getElementById('rc_wa');
-      if(!wa){ if(tries > 60) clearInterval(iv); return; }
+      if(!wa){ if(tries > 160) clearInterval(iv); return; }
       clearInterval(iv);
       try{
         if(!document.getElementById('rc_sh')){
@@ -174,7 +175,7 @@ payReceipt=function(o){o=o||{};if(!(Number(o.Event_Value)>0)&&o.Client_ID){call(
           b.onclick = function(){ payReceiptShare(o); };
         }
         if(!(Number(o.Event_Value) > 0)){
-          var kp = document.querySelector('.kp');
+          var kp = document.querySelector('#modal .kp');
           if(kp){
             var n = payReceiptNums(o);
             kp.innerHTML = '<div class="k"><span>' + B_T('المبلغ المدفوع','Amount paid') + '</span><b>' + money(n.paid) + '</b></div>'

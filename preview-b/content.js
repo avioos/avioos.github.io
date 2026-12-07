@@ -4,9 +4,9 @@
 window.AVIO_CONTENT = {
   /* ---- connection to AVIO OS (Apps Script web app). Use the DEV endpoint until Hany approves going live. ---- */
   backend: {
-    endpoint: 'https://script.google.com/macros/s/AKfycbwTVdWmj8xUbFuoWkQ2otJn_SSrYxMzT9DImnI6_QloPzGoz73_B4OHzXYzezPjsyC1/exec', /* DEV */
-    key: 'avl_da8d59f067164705807151dfcbb7', /* DEV key (scratch data only). Live key comes from AVIO OS > صفحات الاستقبال. Public by design, rate-limited, can be revoked there. */
-    pageName: 'Landing - Engagement',
+    endpoint: 'https://avio-os-v2.avioevent12.workers.dev/api/intake',
+    key: 'avl_d2025d8babba0dc94123c39f', /* AVIO OS v2 > الإعدادات > صفحات الاستقبال: «اللاندنج — avioos.github.io». Public by design, rate-limited, can be revoked there. */
+    pageName: 'اللاندنج — avioos.github.io',
     deferReceipt: true /* true = booking defers the receipt and it uploads in its own background call. Flip when the DEV deployment accepts defer_receipt. */
   },
   whatsapp: '', /* TODO: AVIO business WhatsApp in international format, e.g. 20xxxxxxxxxx. Empty = click-to-chat button hidden. */
@@ -55,7 +55,7 @@ window.AVIO_CONTENT = {
  { id: 'cafe', label: 'كافيه', items: [
    { type: 'image', name: 'cafe-2', widths: [480,960], ratio: '1/1', publish: true, sizes: '(min-width:760px) 33vw, 70vw',
      alt: 'ثلاث لقطات لنفس التجهيز الأبيض في الكافيه' },
-   { type: 'image', name: 'cafe-1', widths: [480,960], ratio: '1086/1448', publish: true, sizes: '(min-width:760px) 33vw, 70vw',
+   { type: 'image', name: 'cafe-1', widths: [480,960], ratio: '960/1080', publish: true, sizes: '(min-width:760px) 33vw, 70vw',
      alt: 'تجهيز خطوبة في كافيه: ستائر بيضاء وفوانيس ورقية وكراسي دهبي وشمعدانات' }
  ] },
  { id: 'home', label: 'شقة', items: [

@@ -32,7 +32,7 @@ window.AVIO_CONTENT = {
       { no: 'ACT I — THE ROOM', h: ['أول ما تدخلي،', 'المكان يكون اتغيّر.'],
         p: 'قماش، إضاءة، وحروف باسمكم. نفس المكان، بس بإحساس تاني خالص.',
         slot: 'صورة من شغل AVIO',
-        media: { type: 'image', name: 'home-1', widths: [480,719], ratio: '719/762', sizes: '(min-width:760px) 50vw, 90vw', alt: 'تجهيز خطوبة في شقة: ستائر بيضاء وورد أحمر ومراية', publish: true } },
+        media: { type: 'image', name: 'home-1', widths: [480,519], ratio: '519/762', sizes: '(min-width:760px) 50vw, 90vw', alt: 'تجهيز خطوبة في شقة: ستائر بيضاء وورد أحمر ومراية', publish: true } },
       { no: 'ACT II — THE DETAIL', h: ['كل تفصيلة', 'ليها مكان.'],
         p: 'الكرسي، الحروف، حبل اللمبات، ومكان الكوشة — كله بيتظبط على مساحتك.',
         slot: 'صورة من شغل AVIO',
@@ -55,13 +55,13 @@ window.AVIO_CONTENT = {
  { id: 'cafe', label: 'كافيه', items: [
    { type: 'image', name: 'cafe-2', widths: [480,960], ratio: '1/1', publish: true, sizes: '(min-width:760px) 33vw, 70vw',
      alt: 'ثلاث لقطات لنفس التجهيز الأبيض في الكافيه' },
-   { type: 'image', name: 'cafe-1', widths: [480,960], ratio: '960/1280', publish: true, sizes: '(min-width:760px) 33vw, 70vw',
+   { type: 'image', name: 'cafe-1', widths: [480,960], ratio: '960/1080', publish: true, sizes: '(min-width:760px) 33vw, 70vw',
      alt: 'تجهيز خطوبة في كافيه: ستائر بيضاء وفوانيس ورقية وكراسي دهبي وشمعدانات' }
  ] },
  { id: 'home', label: 'شقة', items: [
    { type: 'image', name: 'home-2', widths: [480,960], ratio: '1152/1366', publish: true, sizes: '(min-width:760px) 33vw, 70vw',
      alt: 'تجهيز خطوبة في شقة: ستائر بيضاء وأشجار ورد وكراسي دهبي وأرضية رخام ونيون بالاسم' },
-   { type: 'image', name: 'home-1', widths: [480,719], ratio: '719/762', publish: true, sizes: '(min-width:760px) 33vw, 70vw',
+   { type: 'image', name: 'home-1', widths: [480,519], ratio: '519/762', publish: true, sizes: '(min-width:760px) 33vw, 70vw',
      alt: 'تجهيز خطوبة في شقة: ستائر بيضاء وورد أحمر ومراية' }
  ] },
  { id: 'roof', label: 'روف', items: [
@@ -72,7 +72,7 @@ window.AVIO_CONTENT = {
  { id: 'outdoor', label: 'أوت دور', items: [
    { type: 'image', name: 'outdoor-1', widths: [480,600], ratio: '3/4', publish: true, sizes: '(min-width:760px) 33vw, 70vw',
      alt: 'تجهيز خطوبة أوت دور: ستائر حمراء مخملية وحروف دهبي على عشب' },
-   { type: 'image', name: 'outdoor-3', widths: [480,960], ratio: '1086/1448', publish: true, sizes: '(min-width:760px) 33vw, 70vw',
+   { type: 'image', name: 'outdoor-3', widths: [480,928], ratio: '928/830', publish: true, sizes: '(min-width:760px) 33vw, 70vw',
      alt: 'تجهيز خطوبة أوت دور: ممر عشب وكراسي دهبي وستائر بيضاء وفوانيس' }
  ] },
  { id: 'hall', label: 'قاعة', items: [

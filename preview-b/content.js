@@ -55,7 +55,7 @@ window.AVIO_CONTENT = {
  { id: 'cafe', label: 'كافيه', items: [
    { type: 'image', name: 'cafe-2', widths: [480,960], ratio: '1/1', publish: true, sizes: '(min-width:760px) 33vw, 70vw',
      alt: 'ثلاث لقطات لنفس التجهيز الأبيض في الكافيه' },
-   { type: 'image', name: 'cafe-1', widths: [480,960], ratio: '960/1080', publish: true, sizes: '(min-width:760px) 33vw, 70vw',
+   { type: 'image', name: 'cafe-1', widths: [480,960], ratio: '960/1280', publish: true, sizes: '(min-width:760px) 33vw, 70vw',
      alt: 'تجهيز خطوبة في كافيه: ستائر بيضاء وفوانيس ورقية وكراسي دهبي وشمعدانات' }
  ] },
  { id: 'home', label: 'شقة', items: [

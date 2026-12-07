@@ -9,10 +9,10 @@ window.AVIO_CONTENT = {
     pageName: 'اللاندنج — avioos.github.io',
     deferReceipt: true /* true = booking defers the receipt and it uploads in its own background call. Flip when the DEV deployment accepts defer_receipt. */
   },
-  whatsapp: '', /* TODO: AVIO business WhatsApp in international format, e.g. 20xxxxxxxxxx. Empty = click-to-chat button hidden. */
-  vodafone: ['01042423793', '01041232303'],
+  whatsapp: '201041232303', /* AVIO business WhatsApp in international format, e.g. 20xxxxxxxxxx. Empty = click-to-chat button hidden. */
+  vodafone: ['01041232303', '01042423793'],
   /* post-payment WhatsApp handoff: one config value. numbers = company WhatsApp numbers (confirmed by Hany). */
-  handoff: { numbers: ['01042423793', '01041232303'], autoSeconds: 3 },
+  handoff: { numbers: ['01041232303', '01042423793'], autoSeconds: 3 },
   paymentOpen: true,         /* the pay-now option shows only for packages with priceConfirmed:true */
   depositMinPct: 30, depositStdPct: 50, /* from Hany's booking policy */
   brand: { name: 'AVIO Events', tag: 'More Than Just An Event.', line: 'مش بنجهز مناسبة.. بنصنع إحساس.' },

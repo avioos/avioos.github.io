@@ -12,6 +12,69 @@ function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤�
 function priceOf(o){return (o.priceConfirmed||PREVIEW)&&o.price>0?o.price:null}
 function priceTxt(o){var p=priceOf(o);return p==null?'السعر بيتأكد معاكي':money(p)}
 function pkgById(id){return C.packages.filter(function(p){return p.id===id})[0]}
+function offerHtml(){var o=C.offer,p1=pkgById(o.packageId)||C.packages[0];if(!p1)return '';
+ var pp=priceOf(p1),p1was=(p1.was&&pp&&p1.was>pp)?p1.was:null;
+ return '<div class="pad"><div class="no">THE OFFER</div><h2 class="h2">'+esc(o.h2)+'</h2></div>'+
+  '<div class="ticket"><div class="t-top"><span>'+esc(p1.name)+'</span><span>01 / 0'+C.packages.length+'</span></div>'+
+  '<div class="t-body"><div class="k">'+esc(p1.ar)+'</div><div class="t-was">'+(p1was?'<s>'+money(p1was)+'</s>':'')+'</div><div class="t-price">'+(pp?amount(pp)+'<span class="cur">ج.م</span>':'<small>السعر بيتأكد معاكي</small>')+'</div>'+
+  (p1was&&pp?'<div class="t-save">توفير '+money(p1was-pp)+'</div>':'')+
+  '<ul class="t-list">'+p1.features.map(function(f){return '<li>'+esc(f)+'</li>'}).join('')+'</ul>'+
+  '<div class="t-kv"><b>مناسبة لـ:</b> '+esc(o.suitable)+'</div><div class="t-kv"><b>غير مشمول:</b> '+esc(o.extras)+'</div>'+
+  '</div><button class="t-cta" data-book="'+p1.id+'">'+esc(o.cta)+' ←</button></div>'+
+  '<div class="pad"><p class="fine">'+esc(o.conditions)+'</p></div>';}
+function drawPk(){var idx=C.packages.map(function(p){return p.id}).indexOf(S.pkg);$('#pk').innerHTML=C.packages.map(function(p,i){var pr=priceOf(p),w=(p.was&&pr)?p.was:null;
+  return '<div class="pcell'+(p.id===S.pkg?' sel':'')+'"><div class="no">0'+(i+1)+' — '+esc(p.name)+'</div>'+(p.ar?'<h3>'+esc(p.ar)+'</h3>':'')+
+  '<div class="c-was">'+(w?'<s>'+money(w)+'</s>':'')+'</div><div class="c-price">'+(pr?amount(pr)+'<span class="cur">ج.م</span>':'<small>السعر بيتأكد معاكي</small>')+'</div>'+
+  (w&&pr?'<div class="c-save">توفير '+money(w-pr)+'</div>':'')+
+  '<ul class="c-list">'+p.features.map(function(f){return '<li>'+esc(f)+'</li>'}).join('')+'</ul>'+
+  '<button class="btn '+(p.id===S.pkg?'p':'g')+'" data-pick="'+p.id+'">'+(i>idx&&idx>=0?esc(C.upgrade.up):esc(C.upgrade.pick))+'</button></div>'}).join('');
+ $$('[data-pick]').forEach(function(b){b.onclick=function(){S.pkg=b.dataset.pick;drawPk();openForm(0)}})}
+
+/* ---------- live package catalog ----------
+   AVIO OS serves the public package list. content.js holds the same values as
+   the fallback: the page paints them first, and keeps them if this call fails
+   or takes longer than the timeout. A package the system stops sending drops
+   off the page; a price change shows up without anyone editing the page. */
+function fmtItem(it){var q=Number(it&&it.qty||0),n=String(it&&it.name||'').trim();if(!n)return '';return q>1?amount(q)+' × '+n:n}
+function minPrice(){var m=null;C.packages.forEach(function(p){var v=priceOf(p);if(v!=null&&(m==null||v<m))m=v});return m}
+function bindBook(){$$('[data-book]').forEach(function(b){b.onclick=function(){if(b.dataset.book)S.pkg=b.dataset.book;openForm(0)}})}
+function paintPrices(){
+ if(C.packages.length&&!pkgById(S.pkg))S.pkg=C.packages[0].id;
+ var mp=minPrice(),a=$('#hero .anchor');
+ if(a&&mp!=null)a.innerHTML='<span class="a-k">الباقات من</span><b>'+amount(mp)+'<span class="cur">ج.م</span></b>';
+ var bl=$('#barlbl');if(bl)bl.innerHTML=(mp!=null?'من <b>'+money(mp)+'</b>':'الباقات');
+ var off=$('#offer');if(off)off.innerHTML=offerHtml();
+ var pk=$('#pk');if(pk)drawPk();
+ bindBook();
+}
+function mergeCatalog(j){
+ var list=(j&&j.packages)||[];if(!list.length)return false;
+ var base={};C.packages.forEach(function(p){base[String(p.name).trim().toLowerCase()]=p});
+ var out=[],changed=list.length!==C.packages.length;
+ list.forEach(function(it){
+  var nm=String(it&&it.name||'').trim(),key=nm.toLowerCase();if(!key)return;
+  var b=base[key]||{};
+  var price=(typeof it.pricePiasters==='number'&&it.pricePiasters>0)?Math.round(it.pricePiasters)/100:null;
+  var feats=(it.items&&it.items.length)?it.items.map(fmtItem).filter(function(x){return x}):(b.features||[]);
+  var p={id:b.id||key.replace(/[^a-z0-9]+/g,''),name:nm,ar:b.ar||'',price:price,priceConfirmed:true,
+         features:feats,image:b.image||null,diff:b.diff||''};
+  if(price!=null&&b.was&&b.was>price)p.was=b.was;
+  if(!b.price||b.price!==p.price||b.name!==nm||(b.features||[]).join('|')!==feats.join('|'))changed=true;
+  out.push(p);
+ });
+ if(!out.length)return false;
+ C.packages=out;
+ return changed;
+}
+function syncCatalog(){
+ var cat=C.catalog||{},url=cat.endpoint;if(!url||!window.fetch)return;
+ var late=false;setTimeout(function(){late=true},cat.timeoutMs||2500);
+ fetch(url,{credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+  if(late||!j)return;
+  if(mergeCatalog(j))paintPrices();
+ }).catch(function(){});
+}
+
 var S={pkg:C.offer.packageId,addons:{},step:0,intent:'callback',vc:C.vodafone[0],receipt:null,ref:null,busy:false};
 try{S.ref=sessionStorage.getItem('avioRef')}catch(e){}
 if(!S.ref){S.ref='W'+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase();try{sessionStorage.setItem('avioRef',S.ref)}catch(e){}}
@@ -69,27 +132,14 @@ function render(){
 
  /* ---------- 6. the offer ticket ---------- */
  var o=C.offer;
- $('#offer').innerHTML='<div class="pad"><div class="no">THE OFFER</div><h2 class="h2">'+esc(o.h2)+'</h2></div>'+
-  '<div class="ticket"><div class="t-top"><span>'+esc(p1.name)+'</span><span>01 / 0'+C.packages.length+'</span></div>'+
-  '<div class="t-body"><div class="k">'+esc(p1.ar)+'</div><div class="t-was">'+(p1was?'<s>'+money(p1was)+'</s>':'')+'</div><div class="t-price">'+(pp?amount(pp)+'<span class="cur">ج.م</span>':'<small>السعر بيتأكد معاكي</small>')+'</div>'+
-  (p1was&&pp?'<div class="t-save">توفير '+money(p1was-pp)+'</div>':'')+
-  '<ul class="t-list">'+p1.features.map(function(f){return '<li>'+esc(f)+'</li>'}).join('')+'</ul>'+
-  '<div class="t-kv"><b>مناسبة لـ:</b> '+esc(o.suitable)+'</div><div class="t-kv"><b>غير مشمول:</b> '+esc(o.extras)+'</div>'+
-  '</div><button class="t-cta" data-book="'+p1.id+'">'+esc(o.cta)+' ←</button></div>'+
-  '<div class="pad"><p class="fine">'+esc(o.conditions)+'</p></div>';
+ $('#offer').innerHTML=offerHtml();
 
  /* ---------- 7. compare: the packages strip ---------- */
  var u=C.upgrade;
  $('#packages').innerHTML='<div class="pad"><div class="no">THE PACKAGES</div><h2 class="h2">'+esc(u.h2)+'</h2><p class="lead">'+esc(u.sub)+'</p></div>'+
   '<div class="strip pstrip" id="pk"></div>'+
   '<div class="pad"><div class="addons-b"><div class="k">'+esc(u.addon)+'</div>'+C.addons.map(function(a){return '<label class="ad"><input type="checkbox" data-addon="'+a.id+'"><span>'+esc(a.name)+'</span><b>'+(priceOf(a)?money(priceOf(a)):'السعر بيتأكد معاكي')+'</b></label>'}).join('')+'</div></div>';
- function drawPk(){var idx=C.packages.map(function(p){return p.id}).indexOf(S.pkg);$('#pk').innerHTML=C.packages.map(function(p,i){var pr=priceOf(p),w=(p.was&&pr)?p.was:null;
-   return '<div class="pcell'+(p.id===S.pkg?' sel':'')+'"><div class="no">0'+(i+1)+' — '+esc(p.name)+'</div><h3>'+esc(p.ar)+'</h3>'+
-   '<div class="c-was">'+(w?'<s>'+money(w)+'</s>':'')+'</div><div class="c-price">'+(pr?amount(pr)+'<span class="cur">ج.م</span>':'<small>السعر بيتأكد معاكي</small>')+'</div>'+
-   (w&&pr?'<div class="c-save">توفير '+money(w-pr)+'</div>':'')+
-   '<ul class="c-list">'+p.features.map(function(f){return '<li>'+esc(f)+'</li>'}).join('')+'</ul>'+
-   '<button class="btn '+(p.id===S.pkg?'p':'g')+'" data-pick="'+p.id+'">'+(i>idx&&idx>=0?esc(u.up):esc(u.pick))+'</button></div>'}).join('');
-  $$('[data-pick]').forEach(function(b){b.onclick=function(){S.pkg=b.dataset.pick;drawPk();openForm(0)}})}
+
  drawPk();
  $$('[data-addon]').forEach(function(c){c.onchange=function(){S.addons[c.dataset.addon]=c.checked}});
 
@@ -182,7 +232,7 @@ function fld(id,label,inner,hint){return '<div class="fld" id="w_'+id+'"><label 
 function sumHtml(){var p=pkgById(S.pkg),t=total();var rows='<div><span>'+esc(p.name)+'</span><span>'+(priceOf(p)?money(priceOf(p)):'-')+'</span></div>';C.addons.forEach(function(a){if(S.addons[a.id])rows+='<div><span>'+esc(a.name)+'</span><span>'+(priceOf(a)?money(priceOf(a)):'-')+'</span></div>'});return '<div class="sum">'+rows+'<div class="t"><span>الإجمالي</span><span>'+(t==null?'بيتأكد معاكي':money(t))+'</span></div><div style="font-size:13px;color:#b9b1a5;margin-top:6px">النقل بيتحسب لوحده حسب المكان.</div></div>'}
 function draw(){
  var s=S.step,h='<div class="sh-hd"><div><div class="stt">الخطوة '+ar(s+1)+' من '+ar(4)+'</div><h2 style="font-size:26px;margin:0">'+STEPS[s]+'</h2></div><button class="x" id="xbtn" aria-label="إغلاق">×</button></div><div class="prog">'+STEPS.map(function(_,i){return '<i class="'+(i<=s?'on':'')+'"></i>'}).join('')+'</div><div class="alert" id="alert" role="alert"></div>';
- if(s===0){h+=C.packages.map(function(p){return '<label class="opt'+(p.id===S.pkg?' sel':'')+'"><input type="radio" name="pk" value="'+p.id+'"'+(p.id===S.pkg?' checked':'')+'><span><b>'+esc(p.name)+' <small>'+esc(p.ar)+' · '+priceTxt(p)+'</small></b><small>'+esc(p.features.slice(0,3).join(' · '))+'</small></span></label>'}).join('');
+ if(s===0){h+=C.packages.map(function(p){return '<label class="opt'+(p.id===S.pkg?' sel':'')+'"><input type="radio" name="pk" value="'+p.id+'"'+(p.id===S.pkg?' checked':'')+'><span><b>'+esc(p.name)+' <small>'+(p.ar?esc(p.ar)+' '+chr(183)+' ':'')+priceTxt(p)+'</small></b><small>'+esc(p.features.slice(0,3).join(' · '))+'</small></span></label>'}).join('');
   h+='<div class="addons">'+C.addons.map(function(a){return '<label class="opt"><input type="checkbox" data-fa="'+a.id+'"'+(S.addons[a.id]?' checked':'')+'><span><b>'+esc(a.name)+'</b><small>'+(priceOf(a)?money(priceOf(a)):'السعر بيتأكد معاكي')+'</small></span></label>'}).join('')+'</div><div id="sm">'+sumHtml()+'</div>'}
  if(s===1){h+=fld('name','الاسم بالكامل','<input id="f_name" autocomplete="name" value="'+esc(D.name)+'">')+fld('phone','رقم الموبايل','<input id="f_phone" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" value="'+esc(D.phone)+'">')+
   '<div class="fld"><label class="lb" style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" id="f_same" style="width:20px;height:20px;min-height:0"'+(D.same?' checked':'')+'> رقم الواتساب هو نفس رقم الموبايل</label></div><div id="wa" style="'+(D.same?'display:none':'')+'">'+fld('wa','رقم الواتساب','<input id="f_wa" inputmode="tel" value="'+esc(D.whatsapp)+'">')+'</div>'+fld('email','الإيميل (اختياري)','<input id="f_email" type="email" autocomplete="email" value="'+esc(D.email)+'">')}
@@ -309,5 +359,6 @@ function done(r){var ref=r.ref||S.ref,pay=S.intent==='pay';try{sessionStorage.re
 ov.addEventListener('click',function(e){if(e.target===ov)closeForm()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ov.classList.contains('on'))closeForm()});
 render();
+syncCatalog();
 window.AVIO_DEBUG={S:S,D:D,payload:payload,total:total,deadline:offerDeadline,secsLeft:cairoSecsLeft};
 })();

@@ -26,7 +26,7 @@ function drawPk(){var idx=C.packages.map(function(p){return p.id}).indexOf(S.pkg
   return '<div class="pcell'+(p.id===S.pkg?' sel':'')+'"><div class="no">0'+(i+1)+' — '+esc(p.name)+'</div>'+(p.ar?'<h3>'+esc(p.ar)+'</h3>':'')+
   '<div class="c-was">'+(w?'<s>'+money(w)+'</s>':'')+'</div><div class="c-price">'+(pr?amount(pr)+'<span class="cur">ج.م</span>':'<small>السعر بيتأكد معاكي</small>')+'</div>'+
   (w&&pr?'<div class="c-save">توفير '+money(w-pr)+'</div>':'')+
-  '<ul class="c-list">'+p.features.map(function(f){return '<li>'+esc(f)+'</li>'}).join('')+'</ul>'+
+  '<ul class="c-list">'+p.features.map(featLi).join('')+'</ul>'+
   '<button class="btn '+(p.id===S.pkg?'p':'g')+'" data-pick="'+p.id+'">'+(i>idx&&idx>=0?esc(C.upgrade.up):esc(C.upgrade.pick))+'</button></div>'}).join('');
  $$('[data-pick]').forEach(function(b){b.onclick=function(){S.pkg=b.dataset.pick;drawPk();openForm(0)}})}
 
@@ -35,6 +35,7 @@ function drawPk(){var idx=C.packages.map(function(p){return p.id}).indexOf(S.pkg
    the fallback: the page paints them first, and keeps them if this call fails
    or takes longer than the timeout. A package the system stops sending drops
    off the page; a price change shows up without anyone editing the page. */
+function featLi(f){var m=String(f).match(/^(.*?)\s+\u00d7\s+([0-9\u0660-\u0669]+)$/);if(!m)return '<li><bdi class="c-it">'+esc(f)+'</bdi></li>';return '<li><bdi class="c-it">'+esc(m[1])+'</bdi><bdi class="c-q">\u00d7 '+m[2]+'</bdi></li>'}
 function fmtItem(it){var q=Number(it&&it.qty||0),n=String(it&&it.name||'').trim();if(!n)return '';return q>1?amount(q)+' × '+n:n}
 function minPrice(){var m=null;C.packages.forEach(function(p){var v=priceOf(p);if(v!=null&&(m==null||v<m))m=v});return m}
 function bindBook(){$$('[data-book]').forEach(function(b){b.onclick=function(){if(b.dataset.book)S.pkg=b.dataset.book;openForm(0)}})}

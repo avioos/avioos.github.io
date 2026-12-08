@@ -291,3 +291,8 @@ button.x,.sheet .x{width:44px;height:44px}
   .sticky .btn{min-height:44px}
   .rail{padding-block:8px}
 }
+
+/* package card items: long names wrap, the quantity stays whole */
+.c-list li{display:flex;gap:8px;align-items:baseline}
+.c-list .c-it{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;word-break:break-word;text-align:start;unicode-bidi:plaintext}
+.c-list .c-q{flex:0 0 auto;white-space:nowrap;unicode-bidi:isolate;direction:ltr;opacity:.9}

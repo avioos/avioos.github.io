@@ -1,0 +1,293 @@
+/* ============================================================
+   AVIO — الاتجاه ب: «المكان بيتحوّل»
+   Layer 2: page shell + art direction. The booking-sheet styles
+   above stay exactly as they are (the funnel is unchanged).
+   Mobile first: 360 / 390 / 430.
+   ============================================================ */
+:root{
+  --ink:#0b0a09; --ink2:#141210; --paper:#f4efe6; --muted:#a49a8c;
+  --crimson:#b53238; --crimson2:#9c2a30; --hair:rgba(244,239,230,.16);
+  --hd:'Alexandria',system-ui,sans-serif; --bd:'Alexandria',system-ui,sans-serif;
+}
+html{scroll-behavior:smooth}
+body{background:var(--ink);color:var(--paper);font-family:var(--bd);font-weight:300;
+  font-size:15.5px;line-height:1.85;padding-bottom:calc(72px + env(safe-area-inset-bottom));overflow-x:hidden}
+h1,h2,h3{font-family:var(--hd);font-weight:200;letter-spacing:-.01em;line-height:1.28}
+img,video{max-width:100%;display:block}
+.pad{padding-inline:20px}
+.band{padding:0}
+section{scroll-margin-top:0}
+
+/* latin micro labels — decorative only, never the only carrier of meaning */
+.no{font-size:11px;letter-spacing:.24em;color:var(--muted);direction:ltr;text-align:right;margin-bottom:10px}
+.h2{font-size:clamp(25px,7.2vw,34px);margin:0 0 14px}
+.lead{color:#c9c0b2;font-size:14.5px;margin:0 0 22px;max-width:34ch}
+.fine{font-size:12.5px;color:#8d857a;line-height:1.8;margin-top:14px}
+.note{font-size:12.5px;color:#8d857a;margin-top:14px}
+
+/* ---------- top rail ---------- */
+.rail{position:fixed;top:0;right:0;left:0;z-index:40;display:flex;justify-content:space-between;align-items:center;
+  padding:13px 20px;font-size:11px;letter-spacing:.2em;color:var(--muted);direction:ltr;
+  background:linear-gradient(180deg,rgba(11,10,9,.94),rgba(11,10,9,0))}
+.rail b{color:var(--paper);font-weight:400;letter-spacing:.3em}
+
+/* ---------- 1. hero ---------- */
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;
+  overflow:hidden;padding-bottom:100px}
+.hm{position:absolute;inset:0;background:radial-gradient(120% 80% at 80% 8%,#241416 0,#0b0a09 62%)}
+.hm img,.hm video{width:100%;height:100%;object-fit:cover;object-position:50% 42%;filter:saturate(.92) contrast(1.02) brightness(.82)}
+.hm .ph{position:absolute;top:76px;left:0;right:0;text-align:center;font-size:11px;letter-spacing:.18em;
+  color:rgba(164,154,140,.55)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,10,9,.66) 0,rgba(11,10,9,.18) 28%,rgba(11,10,9,.58) 54%,rgba(11,10,9,.96) 90%)}
+/* type zone scrim: darkens only the band the headline sits in, so the couple's sign
+   reads as texture behind the type and the lower half of the photo stays clean */
+@media (max-width:759px){
+  .hero::after{background:
+    radial-gradient(128% 44% at 50% 33%,rgba(11,10,9,.90) 0%,rgba(11,10,9,.74) 46%,rgba(11,10,9,0) 100%),
+    linear-gradient(180deg,rgba(11,10,9,.52) 0,rgba(11,10,9,.06) 30%,rgba(11,10,9,.28) 58%,rgba(11,10,9,.94) 88%)}
+}
+.frame{position:absolute;inset:10px;border:1px solid var(--hair);pointer-events:none;z-index:2}
+.hero-in{position:relative;z-index:3;padding:0 20px}
+.eyebrow{font-size:12px;letter-spacing:.06em;color:#cfc6b8;margin-bottom:12px}
+.hero h1{font-size:clamp(31px,9.4vw,48px);line-height:1.22;margin:0;letter-spacing:-.02em}
+.hero h1 i{display:block;font-family:'Amiri',serif;font-style:italic;font-weight:400;
+  color:#e8cdbe;letter-spacing:0;font-size:.86em;line-height:1.5;margin-top:6px}
+.hero .sub{margin:16px 0 0;font-size:14.5px;color:#cfc6b8;max-width:30ch;line-height:1.95}
+.anchor{margin-top:16px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:13px;color:#e6dccd;
+  border:1px solid var(--hair);border-radius:2px;padding:8px 12px;max-width:100%}
+.anchor .a-k{font-size:12.5px;color:#c9c0b2}
+.anchor b{font-family:var(--hd);font-weight:400;font-size:17px;letter-spacing:0;white-space:nowrap}
+.cur{font-size:.52em;margin-inline-start:.28em;color:inherit;font-weight:300}
+.anchor s{color:#8d857a;font-size:12px}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.hero .btn{min-height:52px;font-size:16px;padding:0 22px;border-radius:2px}
+.btn.p{background:var(--crimson);color:#fff}
+.btn.p:hover{background:var(--crimson2)}
+.btn.g{border-color:rgba(244,239,230,.3);color:var(--paper);background:transparent}
+.btn.g:hover{border-color:var(--paper)}
+.btn.wide{width:100%;min-height:54px;border-radius:2px;font-size:16px}
+.cue{display:flex;align-items:center;gap:10px;margin-top:22px;font-size:10px;letter-spacing:.22em;color:var(--muted);direction:ltr}
+.cue .line{width:1px;height:30px;background:linear-gradient(180deg,var(--muted),transparent);position:relative;overflow:hidden}
+.cue .line::after{content:"";position:absolute;top:-30px;left:0;width:1px;height:30px;background:var(--paper);animation:drop 2.2s ease-in-out infinite}
+@keyframes drop{0%{transform:translateY(0)}60%,100%{transform:translateY(60px)}}
+
+/* wide screens: keep the editorial column on the right, photo visible on the left */
+@media (min-width:760px){
+  .hero{padding-bottom:96px}
+  .hero::after{background:linear-gradient(180deg,rgba(11,10,9,.05) 0%,rgba(11,10,9,.02) 26%,rgba(11,10,9,.62) 62%,rgba(11,10,9,.94) 100%),linear-gradient(to left,rgba(11,10,9,.88) 0%,rgba(11,10,9,.5) 52%,rgba(11,10,9,0) 100%)}
+  .hero-in{max-width:660px;margin-inline-end:auto;padding:0 44px}
+  .hero h1{font-size:clamp(40px,4.4vw,58px)}
+  .hero .sub{font-size:16px;max-width:34ch}
+  .rail{padding:16px 44px}
+  .pad{padding-inline:44px}
+  .ticket{margin:10px 44px 0;max-width:720px}
+  .strip{padding-inline:44px}
+  .fcell{flex:0 0 30%}
+  .pcell{flex:0 0 31%}
+  .act .cap{padding:0 44px 110px;max-width:720px}
+  #problem .ruled,#why .ruled,#how .hsteps{max-width:760px}
+  .sticky{padding-inline:44px}
+  .hsteps li,.ruled li{padding:15px 0}
+  details summary{font-size:15.5px}
+}
+
+/* ---------- 2. belief shift ---------- */
+#problem{padding:54px 0 44px;background:var(--ink)}
+#problem .h2{font-size:clamp(23px,6.6vw,30px);line-height:1.42;margin-bottom:20px}
+.ruled{list-style:none;padding:0;margin:0}
+.ruled li{padding:13px 0;border-top:1px solid var(--hair);font-size:14.5px;color:#d6cfc2}
+.ruled li:last-child{border-bottom:1px solid var(--hair)}
+.ruled.wide li{padding:16px 0}
+.ruled h3{font-size:16px;font-weight:400;margin:0 0 4px}
+.ruled p{margin:0;font-size:13.5px;color:#b8afa2}
+
+/* ---------- 3. story acts ---------- */
+.acts{background:var(--ink)}
+.act{position:relative;height:94svh;min-height:520px}
+.act .st{position:sticky;top:0;height:94svh;min-height:520px;display:flex;align-items:flex-end;overflow:hidden}
+.amedia{position:absolute;inset:0}
+.amedia img,.amedia video{width:100%;height:100%;object-fit:cover;filter:saturate(.8) brightness(.52)}
+.amedia{background:linear-gradient(180deg,#17140f 0,#0b0a09 72%)}
+.amedia .ph{position:absolute;top:24%;left:0;right:0;text-align:center;font-size:11px;letter-spacing:.18em;color:rgba(164,154,140,.5)}
+.act .st::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,10,9,.35) 0,rgba(11,10,9,.86) 78%)}
+.act .cap{position:relative;z-index:2;padding:0 20px 96px}
+.act .no{color:#d9a7a9}
+.act h2{font-size:clamp(26px,7.6vw,36px);margin:0;line-height:1.26}
+.act p{font-size:14px;color:#c9c0b2;margin:12px 0 0;line-height:1.95;max-width:32ch}
+
+/* placeholder slot, dark surface */
+.slot{border:1px dashed rgba(164,154,140,.5);border-radius:2px;padding:20px;text-align:center;
+  color:#8d857a;font-size:12.5px;max-width:240px}
+.slot b{display:block;font-family:var(--hd);font-weight:400;font-size:13.5px;color:#c9c0b2;margin-bottom:4px}
+.slotwrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 4. gallery ---------- */
+#gallery{padding:52px 0 40px}
+.tabs{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;padding:4px 0 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:1px solid var(--hair);background:transparent;color:#c9c0b2;
+  font:300 13px var(--bd);padding:9px 14px;border-radius:2px;cursor:pointer;min-height:40px}
+.tab[aria-selected="true"]{background:var(--paper);color:#161310;border-color:var(--paper)}
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:16px 20px 6px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.fcell{flex:0 0 68%;scroll-snap-align:center;position:relative;aspect-ratio:4/5;overflow:hidden;
+  border:1px solid var(--hair);background:var(--ink2)}
+.fcell img,.fcell video{width:100%;height:100%;object-fit:cover}
+.fcell .slotwrap{padding:10px}
+.fcell .play{position:absolute;inset:auto 10px 10px auto;background:rgba(11,10,9,.7);color:var(--paper);
+  width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:13px}
+
+/* ---------- 5. why ---------- */
+#why{padding:48px 0 44px}
+
+/* ---------- 6. the offer ticket ---------- */
+#offer{padding:48px 0 30px;background:linear-gradient(180deg,var(--ink) 0,#100e0c 100%)}
+.ticket{margin:6px 20px 0;background:var(--paper);color:#161310;position:relative;overflow:hidden;border-radius:2px}
+.t-top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;
+  border-bottom:1px dashed rgba(22,19,16,.28);font-size:11px;letter-spacing:.18em;color:#6f665a;direction:ltr}
+.t-body{padding:16px}
+.t-body .k{font-size:12px;letter-spacing:.04em;color:#6f665a}
+.t-was{min-height:20px;font-size:13px;color:#9a9083;margin-top:6px}
+.t-price{font-family:var(--hd);font-weight:300;font-size:34px;line-height:1.15;letter-spacing:-.01em}
+.t-price small{font-size:15px;color:#6f665a}
+.t-save{font-size:12.5px;color:var(--crimson);margin-top:2px}
+.t-list{list-style:none;padding:0;margin:14px 0 0;font-size:13.5px;color:#403a32;line-height:1.9}
+.t-list li{display:flex;gap:8px;padding:3px 0}
+.t-list li::before{content:"—";color:var(--crimson);flex:none}
+.t-kv{font-size:12.5px;color:#5d564c;margin-top:10px;line-height:1.8}
+.t-kv b{color:#161310;font-weight:600}
+.t-cta{display:block;width:100%;border:0;background:var(--crimson);color:#fff;font:400 16px var(--bd);
+  padding:17px;cursor:pointer;letter-spacing:.01em;min-height:56px}
+.t-cta:active{background:var(--crimson2)}
+.ticket::before,.ticket::after{content:"";position:absolute;top:46px;width:16px;height:16px;background:var(--ink);border-radius:50%}
+.ticket::before{right:-8px}.ticket::after{left:-8px}
+
+/* ---------- 7. packages ---------- */
+#packages{padding:52px 0 44px}
+.pstrip{padding-bottom:14px}
+.pcell{flex:0 0 84%;scroll-snap-align:center;background:var(--ink2);border:1px solid var(--hair);padding:16px;
+  display:flex;flex-direction:column}
+.pcell.sel{border-color:rgba(244,239,230,.45)}
+.pcell h3{font-size:20px;font-weight:300;margin:2px 0 0}
+.c-was{min-height:18px;font-size:12.5px;color:var(--muted);margin-top:8px}
+.c-price{font-family:var(--hd);font-weight:200;font-size:28px;line-height:1.2}
+.c-price small{font-size:14px;color:var(--muted);font-weight:300}
+
+.c-save{font-size:12.5px;color:#e0a3a6;margin-top:2px}
+.c-list{list-style:none;padding:0;margin:10px 0 14px;font-size:12.5px;color:#b8afa2;line-height:1.72;flex:1}
+.c-list li{padding:2px 0}
+.pcell .btn{width:100%;min-height:48px;font-size:14.5px;border-radius:2px}
+.addons-b{margin-top:16px;border-top:1px solid var(--hair);padding-top:14px}
+.addons-b .k{font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.ad{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--hair);font-size:14px}
+.ad input{-webkit-appearance:none;appearance:none;width:22px;height:22px;flex:none;border:1px solid rgba(244,239,230,.4);border-radius:2px;background:transparent;position:relative;cursor:pointer}
+.ad input:checked{background:var(--crimson);border-color:var(--crimson)}
+.ad input:checked::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;line-height:1}
+.ad span{flex:1}
+.ad b{font-weight:400;font-size:14px}
+
+/* ---------- 8. how ---------- */
+#how{padding:52px 0 44px;background:var(--ink2)}
+.hsteps{list-style:none;padding:0;margin:0}
+.hsteps li{display:flex;gap:14px;padding:13px 0;border-top:1px solid var(--hair)}
+.hsteps li:last-child{border-bottom:1px solid var(--hair)}
+.sn{font-family:var(--hd);font-weight:200;font-size:20px;color:#d9a7a9;line-height:1.2;flex:none;direction:ltr}
+.hsteps h3{font-size:15.5px;font-weight:400;margin:0 0 3px}
+.hsteps p{margin:0;font-size:13.5px;color:#b8afa2;line-height:1.85}
+
+/* ---------- 9. faq ---------- */
+#faq{padding:52px 0 40px}
+details{border-top:1px solid var(--hair)}
+details:last-of-type{border-bottom:1px solid var(--hair)}
+summary{list-style:none;cursor:pointer;padding:13px 0;font-size:14.5px;color:var(--paper);
+  display:flex;align-items:flex-start;gap:10px;min-height:48px;line-height:1.6}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";margin-inline-start:auto;color:var(--muted);font-size:18px;line-height:1.3;flex:none}
+details[open] summary::after{content:"–"}
+details p{margin:0 0 16px;font-size:13.5px;color:#b8afa2;line-height:1.9}
+
+/* ---------- 10. close ---------- */
+#final{padding:56px 0 40px;text-align:center;background:var(--ink2)}
+.fin{font-family:'Amiri',serif;font-style:italic;font-weight:400;font-size:clamp(24px,7vw,32px);
+  line-height:1.55;margin:0 0 12px}
+#final .lead{margin-inline:auto;max-width:30ch}
+#final .fine{max-width:32ch;margin-inline:auto}
+
+/* ---------- fixed booking bar + live offer ---------- */
+.sticky{position:fixed;inset:auto 0 0 0;z-index:45;display:flex;align-items:center;justify-content:space-between;
+  gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+  background:rgba(11,10,9,.97);border-top:1px solid var(--hair);
+  transform:none;transition:background .3s}
+.sticky.on{transform:none;background:rgba(11,10,9,.99)}
+.sticky span{color:var(--paper);font-size:13px;line-height:1.3}
+.sticky span b{font-weight:400;font-size:14.5px}
+.sticky .btn{min-height:48px;border-radius:2px;font-size:15px;padding:0 18px;white-space:nowrap}
+.offer-live{display:none;align-items:center;gap:8px;margin-inline-start:auto}
+.sticky.offer-on .offer-live{display:flex}
+.sticky.offer-on #barlbl{display:none}
+.ol-t{font-size:12px;color:var(--muted);letter-spacing:.02em}
+.ol-c{font-family:var(--hd);font-weight:400;font-size:15px;color:var(--paper);direction:ltr;
+  font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.ol-n{font-size:10.5px;color:#8d857a}
+.ol-p{font-size:10px;letter-spacing:.16em;color:#161310;background:#d9b46a;padding:2px 6px;border-radius:2px}
+.sticky.is-preview .ol-p{display:inline-block}
+@media (max-height:700px){
+  .cue{display:none}
+  .hero .ctas{flex-direction:column}
+  .hero .ctas .btn{width:100%}
+  .hero{padding-bottom:86px}
+  .hero h1{font-size:clamp(28px,8.6vw,40px)}
+  .hero .sub{margin-top:12px}
+}
+@media (max-width:359px){
+  .sticky{padding-inline:12px}
+  .ol-t,.ol-n{display:none}
+}
+/* small phones: the offer bar must stay on ONE line */
+@media (max-width:410px){
+  .sticky{gap:8px;padding-inline:14px;flex-wrap:nowrap}
+  .offer-live{gap:7px;flex-wrap:nowrap;min-width:0}
+  .ol-t{display:none}
+  .ol-c{font-size:14.5px;white-space:nowrap}
+  .ol-n{font-size:9.5px;white-space:nowrap}
+  .sticky .btn{padding:0 14px;font-size:14px}
+  .sticky span{white-space:nowrap}
+}
+
+/* summary: keep each price on one line even next to a long add-on name */
+.sheet .sum div>span:last-child{white-space:nowrap;flex:0 0 auto}
+.sheet .sum div>span:first-child{flex:1 1 auto;min-width:0}
+
+/* ---------- booking sheet: keep the funnel's light surface readable ---------- */
+.sheet{color:#161310;background:#f6f1ea}
+.sheet h2,.sheet h3,.sheet .sh-hd h2{color:#161310;font-family:var(--hd);font-weight:300}
+.sheet .stt,.sheet .hint{color:#6a645c}
+.sheet .done h2{color:#161310}
+.sheet .done pre{color:#2b2620;background:#fff;border:1px solid #ddd5c7;border-radius:12px;padding:14px;white-space:pre-wrap;font-size:14.5px;line-height:1.8}
+.sheet .done .refb{color:var(--crimson)}
+.sheet .btn{border-radius:2px}
+.sheet input[type=checkbox]{accent-color:#b53238}
+.sheet .opt{border-radius:2px}
+.sheet .fld input,.sheet .fld select,.sheet .fld textarea{border-radius:2px}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .cue .line::after{animation:none;display:none}
+  .act{height:auto}
+  .act .st{position:static;height:auto;min-height:0;padding:44px 0}
+  .act .cap{padding:0 20px}
+  .sticky,.sticky.on{transition:none}
+  *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+}
+
+/* mobile tap targets: 44px minimum (audit 2026-12-06) */
+.tab{min-height:44px}
+button.x,.sheet .x{width:44px;height:44px}
+.vcn button{min-height:44px;min-width:64px}
+/* landscape phones: slim the fixed booking bar */
+@media (max-height:450px){
+  .sticky{padding-block:6px calc(6px + env(safe-area-inset-bottom))}
+  .sticky .btn{min-height:44px}
+  .rail{padding-block:8px}
+}

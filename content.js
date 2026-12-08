@@ -115,16 +115,22 @@ window.AVIO_CONTENT = {
     cta: 'احجزي الباقة دي'
   },
   /* Package names and contents are from the AVIO OS catalog. priceConfirmed:false = Hany has not approved public use. */
+  catalog: { endpoint: 'https://avio-os-v2.avioevent12.workers.dev/api/public/packages', timeoutMs: 2500 },
+  /* Package names, prices and item lists mirror AVIO OS (public packages endpoint).
+     These are the fallback the page shows when the live call fails or is slow. */
   packages: [
-    { id: 'essential', name: 'Essential', ar: 'الباقة الأساسية', price: 4949, priceConfirmed: true, was: 5449,
-      features: ['كوشة واحدة مع شيزلونج', '٢٠ كرسي 4G', 'حروف العروسة والعريس', 'إضاءة سقف (حبل لمبات ٢٥ متر)', 'شبكة إضاءة للخلفية'],
+    { id: 'essential', name: 'Essential', ar: 'الباقة الأساسية', price: 4999, priceConfirmed: true, was: 5449,
+      features: ['كوشة مفرد مع الشازلونج', '٢٠ × 4G Modern chair', 'Couple CNC letters', 'Light rope 25m', 'Backdrop light net'],
       image: null, diff: 'نقطة البداية: كل الأساسيات لخطوبة أنيقة.' },
-    { id: 'signature', name: 'Signature', ar: 'الباقة المتوسطة', price: 6666, priceConfirmed: true, was: 7666,
-      features: ['كوشة كاملة', '٣٠ كرسي', 'لوحة تهنئة على استاند', 'حروف العروسة والعريس', 'عشب صناعي', 'حبل لمبات', 'شبكة إضاءة للخلفية'],
+    { id: 'signature', name: 'Signature', ar: 'الباقة المتوسطة', price: 6650, priceConfirmed: true, was: 7666,
+      features: ['Full kosha (2 chaises + frame)', '٣٠ × 4G Modern chair', 'Congrats board 50x60 (printed, framed)', 'Couple CNC letters', 'Grass 2x2m piece', 'Light rope 25m', 'Backdrop light net'],
       image: null, diff: 'كوشة كاملة وعدد كراسي أكبر ولوحة تهنئة وعشب.' },
-    { id: 'grand', name: 'Grand', ar: 'الباقة الكبرى', price: 8484, priceConfirmed: true, was: 9984,
-      features: ['كوشة كاملة', '٥٠ كرسي', 'حبل لمبات', 'شبكة إضاءة للخلفية', 'عشب صناعي', 'ستائر جانبية (خليج)', 'ساوند صغير (سماعتين كبار)'],
-      image: null, diff: 'أكبر عدد كراسي وستائر جانبية وساوند صغير.' }
+    { id: 'grand', name: 'Grand', ar: 'الباقة الكبرى', price: 8500, priceConfirmed: true, was: 9984,
+      features: ['Full kosha (2 chaises + frame)', '٥٠ × 4G Modern chair', 'Light rope 25m', 'Backdrop light net', 'Grass 2x2m piece', 'Sides pack (butterfly sides and curtains, 2 sides x 5m)', 'Mini sound (2 big speakers)'],
+      image: null, diff: 'أكبر عدد كراسي وستائر جانبية وساوند صغير.' },
+    { id: 'openair', name: 'AVIO OPEN AIR', ar: '', price: 13700, priceConfirmed: true,
+      features: ['Full kosha (2 chaises + frame)', 'Full DJ', '٢ × Sides pack (butterfly sides and curtains, 2 sides x 5m)', '٢ × Light rope 25m', '٦ × Grass 2x2m piece', 'Backdrop light net', '٥٠ × 4G Modern chair', '٩ × Stage tile 70x70', 'Couple CNC letters', '٥٠ × Standard chair'],
+      image: null, diff: 'الباقة الكبيرة للأماكن المفتوحة.' },
   ],
   addons: [
     { id: 'dj', name: 'دي جي كامل', price: 1900, priceConfirmed: true },  /* catalog: DJ as add-on 1,900 */

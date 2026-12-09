@@ -126,7 +126,7 @@ window.AVIO_CONTENT = {
       features: ['Full kosha (2 chaises + frame)', '٣٠ × 4G Modern chair', 'Congrats board 50x60 (printed, framed)', 'Couple CNC letters', 'Grass 2x2m piece', 'Light rope 25m', 'Backdrop light net'],
       image: null, diff: 'كوشة كاملة وعدد كراسي أكبر ولوحة تهنئة وعشب.' },
     { id: 'grand', name: 'Grand', ar: 'الباقة الكبرى', price: 8500, priceConfirmed: true, was: 9984,
-      features: ['Full kosha (2 chaises + frame)', '٥٠ × 4G Modern chair', 'Light rope 25m', 'Backdrop light net', 'Grass 2x2m piece', 'Sides pack (butterfly sides and curtains, 2 sides x 5m)', 'Mini sound (2 big speakers)'],
+      features: ['Full kosha (2 chaises + frame)', '٥٠ × 4G Modern chair', 'Light rope 25m', 'Backdrop light net', 'Grass 2x2m piece', 'Sides pack (butterfly sides and curtains, 2 sides x 5m)', 'Mini sound (2 big speakers)', 'Couple CNC letters'],
       image: null, diff: 'أكبر عدد كراسي وستائر جانبية وساوند صغير.' },
     { id: 'openair', name: 'AVIO OPEN AIR', ar: '', price: 13700, priceConfirmed: true,
       features: ['Full kosha (2 chaises + frame)', 'Full DJ', '٢ × Sides pack (butterfly sides and curtains, 2 sides x 5m)', '٢ × Light rope 25m', '٦ × Grass 2x2m piece', 'Backdrop light net', '٥٠ × 4G Modern chair', '٩ × Stage tile 70x70', 'Couple CNC letters', '٥٠ × Standard chair'],

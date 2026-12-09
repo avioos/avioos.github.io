@@ -16,8 +16,8 @@ window.AVIO_CONTENT = {
   paymentOpen: true,         /* the pay-now option shows only for packages with priceConfirmed:true */
   depositMinPct: 30, depositStdPct: 50, /* from Hany's booking policy */
   brand: { name: 'AVIO Events', tag: 'More Than Just An Event.', line: 'مش بنجهز مناسبة.. بنصنع إحساس.' },
-  seo: { title: 'AVIO Events | تجهيز خطوبة في كافيه أو شقة أو الشارع - المنصورة والدقهلية',
-         desc: 'AVIO بتحوّل الكافيه أو الشقة أو الشارع لخطوبة بتفاصيل شبهك. المنصورة والدقهلية. احجزي باقتك أونلاين.' },
+  seo: { title: 'AVIO | افيو — تجهيز خطوبة في كافيه أو شقة أو مكان مفتوح | المنصورة والدقهلية',
+         desc: 'من AVIO | افيو: بنجهز خطوبتك في كافيه أو شقة أو مكان مفتوح، في المنصورة والدقهلية. الباقات من 4,999 ج.م. احجزي باقتك أونلاين.' },
   hero: {
     eyebrow: 'تجهيز خطوبات · المنصورة والدقهلية',
     h1: 'خطوبتك مش لازم تكون في قاعة',

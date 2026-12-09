@@ -104,7 +104,7 @@ window.AVIO_CONTENT = {
     endsAt: '',
     visitorMinutes: 60,
     headline: 'العرض الحالي',
-    note: 'بيتجدد يوميًا',
+    note: '',
     cta: 'احجزي الآن'
   },
   offer: {
